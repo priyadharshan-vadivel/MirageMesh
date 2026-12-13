@@ -1141,3 +1141,16 @@ Two risks are rated high and both have workable fixes: the decoy-account design 
 6. T15: live validation (E9, E10), final report and documentation.
 
 Implementation will not start until you approve this plan.
+
+---
+
+## Corrections and decisions recorded during implementation
+
+- **JSON Schema (correction to 11.5):** the layer-to-type pairing *can* be expressed in JSON Schema
+  via `allOf` / `if` / `then`; `decoy_alert_event.schema.json` now does so. The per-decoy closed
+  action set still lives in the knowledge base (`kb/loader.validate_against_kb`).
+- **Per-decoy log names (review T05a):** logs are `<decoy_id>.jsonl`, not `<layer>.jsonl`.
+- **Table III enforcement (review T05a):** every KB row has an `action_class`; the loader checks
+  presence -> medium, credential_submission -> high, auth_success / command_exec / honeytoken_read -> critical.
+- **schema_version layout (Q5):** the paper's Listing 1 has it outside `mirage_mesh`; we emit it inside and accept both as input.
+- **Pipeline (T11):** AlertPipeline must call `validate_against_kb()` on events rebuilt from Wazuh and drop failures.

@@ -63,7 +63,7 @@ def test_invalid_event_raises_before_emit() -> None:
 
 def test_emits_to_real_emitter_without_emitter_param_optional(tmp_path: Path) -> None:
     normalize(FakeAdapter(), GOOD, Emitter(tmp_path))
-    assert (tmp_path / "network.jsonl").read_text().count("\n") == 1
+    assert (tmp_path / "network-ssh-cowrie-01.jsonl").read_text().count("\n") == 1
     assert normalize(FakeAdapter(), GOOD) is not None  # emitter is optional (dry run)
 
 

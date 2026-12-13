@@ -2,17 +2,21 @@
 
 One compact JSON line per event, appended to the per-decoy log, then flushed and fsynced so the
 event survives if the decoy process is killed. No decoy-specific logic: the file name is simply
-derived from the event's layer value (data, not a branch).
+<decoy_id>.jsonl (Algorithm 1 writes to log_d; Wazuh uses one localfile per decoy log).
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 from pathlib import Path
 
+from mirage_mesh.schema.errors import SchemaValidationError
 from mirage_mesh.schema.event import DecoyAlertEvent
+
+_SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")  # decoy_id becomes a file name
 
 
 class Emitter:
@@ -22,7 +26,9 @@ class Emitter:
         self._guard = threading.Lock()
 
     def path_for(self, event: DecoyAlertEvent) -> Path:
-        return self.log_dir / f"{event.decoy_layer}.jsonl"
+        if not _SAFE_ID.match(event.decoy_id) or ".." in event.decoy_id:
+            raise SchemaValidationError("decoy_id", "not usable as a log file name")
+        return self.log_dir / f"{event.decoy_id}.jsonl"
 
     def _lock(self, path: Path) -> threading.Lock:
         with self._guard:

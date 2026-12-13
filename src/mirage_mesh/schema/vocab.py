@@ -17,6 +17,15 @@ TYPE_TO_LAYER: Final = {t: layer for layer, t in LAYER_TO_TYPE.items()}
 # "low" is valid in the schema (Q4) but has no weight in Eq. 3; metrics.ID rejects it.
 SEVERITIES: Final = ("low", "medium", "high", "critical")
 
+# Table III: action classes and the severity each implies.
+ACTION_CLASS_SEVERITY: Final = {
+    "presence": "medium",
+    "credential_submission": "high",
+    "auth_success": "critical",
+    "command_exec": "critical",
+    "honeytoken_read": "critical",
+}
+
 # Seven observable stages of the Unified Kill Chain used by the paper (Sec. VI).
 STAGES: Final = (
     "reconnaissance",

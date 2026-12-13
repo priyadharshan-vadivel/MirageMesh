@@ -111,4 +111,14 @@ class DecoyAlertEvent:
     def from_envelope(cls, envelope: object) -> DecoyAlertEvent:
         if not isinstance(envelope, dict) or vocab.ENVELOPE_KEY not in envelope:
             raise SchemaValidationError(vocab.ENVELOPE_KEY, "envelope key missing")
-        return cls.from_fields(envelope[vocab.ENVELOPE_KEY])
+        inner = envelope[vocab.ENVELOPE_KEY]
+        outer = {k: v for k, v in envelope.items() if k != vocab.ENVELOPE_KEY}
+        if set(outer) - {"schema_version"}:
+            raise SchemaValidationError(sorted(set(outer) - {"schema_version"})[0], "unknown top-level key")
+        if "schema_version" in outer and isinstance(inner, dict):
+            # Paper's Listing 1 puts schema_version beside mirage_mesh; Q5 puts it inside. Accept both
+            # as input (EXTENSION), always emit the inside layout.
+            if inner.get("schema_version", outer["schema_version"]) != outer["schema_version"]:
+                raise SchemaValidationError("schema_version", "inside and outside values disagree")
+            inner = {**inner, "schema_version": outer["schema_version"]}
+        return cls.from_fields(inner)

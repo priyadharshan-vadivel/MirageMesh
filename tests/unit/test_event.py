@@ -14,32 +14,36 @@ SCHEMA = json.loads(
     (Path(__file__).parents[2] / "src/mirage_mesh/schema/decoy_alert_event.schema.json").read_text()
 )
 
-# Listing 1 of the paper (reconstructed from the plan; timestamp fixed for comparison).
-LISTING1 = {
+# The paper's Listing 1, verbatim. NOTE the layout difference: in the paper "schema_version" sits
+# OUTSIDE the "mirage_mesh" object, whereas Table II lists it as the 13th field. Decision Q5: we
+# emit it INSIDE; the paper's layout is still accepted as input.
+LISTING1_PAPER = {
     "mirage_mesh": {
-        "decoy_id": "network-ssh-cowrie-01",
-        "decoy_layer": "network",
-        "decoy_type": "fake_ssh",
-        "event_action": "ssh_login_failed",
-        "severity": "high",
-        "kill_chain_stage": "credential_access",
-        "mitre_techniques": ["T1110"],
-        "source_ip": "203.0.113.7",
-        "source_port": 51514,
-        "username": "root",
-        "details": {"session": "a1b2c3"},
-        "timestamp": "2026-12-13T10:00:00.000Z",
-        "schema_version": "1.0",
-    }
+        "decoy_id": "network-ssh-cowrie-01", "decoy_layer": "network", "decoy_type": "fake_ssh",
+        "event_action": "ssh_login_failed", "severity": "high", "kill_chain_stage": "credential_access",
+        "mitre_techniques": ["T1110"], "source_ip": "198.51.100.23", "source_port": 51202,
+        "username": "root", "timestamp": "2026-11-04T09:14:02.511Z",
+        "details": {"session": "a1", "username": "root"},
+    },
+    "schema_version": "1.0",
 }
+LISTING1 = {"mirage_mesh": {**LISTING1_PAPER["mirage_mesh"], "schema_version": "1.0"}}  # our layout
 BASE = dict(decoy_id="d", decoy_layer="network", decoy_type="fake_ssh", event_action="a", severity="high")
 
 
-def test_listing1_roundtrip_has_13_fields() -> None:
-    ev = DecoyAlertEvent.from_envelope(LISTING1)
-    assert ev.to_envelope() == LISTING1
+def test_listing1_paper_layout_in_our_layout_out() -> None:
+    ev = DecoyAlertEvent.from_envelope(LISTING1_PAPER)
+    out = ev.to_envelope()
+    assert out == LISTING1  # all 13 field values identical; only schema_version moved inside
+    assert set(out["mirage_mesh"]) == set(vocab.FIELDS) and len(vocab.FIELDS) == 13
+    assert DecoyAlertEvent.from_envelope(out) == ev
     assert list(ev.to_fields()) == list(vocab.FIELDS)
-    assert len(vocab.FIELDS) == 13
+
+
+def test_schema_version_conflict_rejected() -> None:
+    bad = {"mirage_mesh": {**LISTING1["mirage_mesh"]}, "schema_version": "2.0"}
+    with pytest.raises(SchemaValidationError):
+        DecoyAlertEvent.from_envelope(bad)
 
 
 def test_defaults_filled() -> None:
