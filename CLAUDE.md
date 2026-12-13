@@ -40,7 +40,7 @@ After T05: report to user. After confirmation do T06-T13, then stop and show the
 - [x] T07 system adapter
 - [x] T08 software decoy
 - [x] T09 data adapter
-- [ ] T10 rules + evaluator + consistency
+- [x] T10 rules + evaluator + consistency
 - [ ] T11 handler + pipeline
 - [ ] T12 corpora
 - [ ] T13 harness + report (STOP after, show report)
