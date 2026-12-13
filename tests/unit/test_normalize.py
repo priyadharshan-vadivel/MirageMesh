@@ -75,17 +75,28 @@ def _shared_modules() -> list[Path]:
     return [SRC / "emitter.py", SRC / "adapters" / "base.py", *sorted((SRC / "pipeline").rglob("*.py"))]
 
 
+def _has_forbidden_constant(node: ast.AST) -> bool:
+    return any(isinstance(n, ast.Constant) and n.value in FORBIDDEN for n in ast.walk(node))
+
+
 def _violations(source: str) -> list[str]:
+    """Branching on layer/type: comparisons, conditions, match subjects, and dispatch tables keyed by
+    a layer/type name. Plain subscripts such as ``doc["data"]`` (a Wazuh JSON key) are not branching."""
     out: list[str] = []
     for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value in FORBIDDEN:
-            out.append(f"line {node.lineno}: hard-codes {node.value!r}")
-        if isinstance(node, ast.If | ast.IfExp | ast.While | ast.Assert | ast.Compare):
-            src = ast.unparse(node.test if not isinstance(node, ast.Compare) else node).lower()
-            if "layer" in src or "decoy_type" in src:
+        tests: list[ast.AST] = []
+        if isinstance(node, ast.If | ast.IfExp | ast.While | ast.Assert):
+            tests = [node.test]
+        elif isinstance(node, ast.Compare):
+            tests = [node]
+        elif isinstance(node, ast.Match):
+            tests = [node.subject]
+        elif isinstance(node, ast.Dict) and _has_forbidden_constant(ast.Tuple(elts=[k for k in node.keys if k], ctx=ast.Load())):
+            out.append(f"line {node.lineno}: dispatch table keyed by layer/type")
+        for t in tests:
+            src = ast.unparse(t).lower()
+            if "layer" in src or "decoy_type" in src or _has_forbidden_constant(t):
                 out.append(f"line {node.lineno}: branches on layer/type")
-        if isinstance(node, ast.Match) and any(w in ast.unparse(node.subject) for w in ("layer", "type")):
-            out.append(f"line {node.lineno}: match on layer/type")
     return out
 
 
@@ -98,8 +109,14 @@ def test_no_layer_or_type_branching_in_shared_tier(path: Path) -> None:
 @pytest.mark.parametrize("bad", [
     "x = 1 if event.decoy_layer == 'x' else 2",
     "if a.decoy_type: pass",
-    "y = 'network'",
+    "d = {'network': f}[x]",
+    "ok = x in ('network', 'system')",
+    "assert t == 'fake_ssh'",
     "match e.decoy_layer:\n    case _: pass",
 ])
 def test_branching_checker_detects_violations(bad: str) -> None:
     assert _violations(bad)
+
+
+def test_branching_checker_allows_json_key_named_like_a_layer() -> None:
+    assert _violations('data = doc["parameters"]["alert"]["data"]') == []

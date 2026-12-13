@@ -1,0 +1,4 @@
+#!/bin/sh
+# Wazuh active-response wrapper. Alert JSON arrives on stdin and is passed straight to Python;
+# nothing from it is ever interpolated into a shell command.
+exec "${MIRAGE_MESH_PYTHON:-python3}" -m mirage_mesh.pipeline.handler "$@"
