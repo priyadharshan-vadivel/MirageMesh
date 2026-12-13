@@ -1,0 +1,2 @@
+type=SYSCALL msg=audit(1793956800.100:8001): arch=c000003e syscall=257 success=yes exit=3 auid=1000 uid=1001 gid=1001 euid=1002 suid=1003 fsuid=1004 comm="python3 uid=7" exe="/usr/bin/python3" key="mirage_honeytoken"
+type=PATH msg=audit(1793956800.100:8001): item=0 name="/opt/backup/.aws/credentials" ouid=555 nametype=NORMAL

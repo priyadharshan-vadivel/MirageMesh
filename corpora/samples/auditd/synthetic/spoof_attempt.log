@@ -1,0 +1,2 @@
+type=SYSCALL msg=audit(1793956700.100:7001): arch=c000003e syscall=257 success=yes exit=3 auid=1000 uid=1000 euid=1000 comm="cat uid=0 key=mirage_honeytoken" exe="/tmp/x key=mirage_honeytoken" key="other_watch"
+type=PATH msg=audit(1793956700.100:7001): item=0 name="/tmp/x" nametype=NORMAL

@@ -39,7 +39,7 @@ After T05: report to user. After confirmation do T06-T13, then stop and show the
 - [x] T06 network adapter
 - [x] T07 system adapter
 - [x] T08 software decoy
-- [ ] T09 data adapter
+- [x] T09 data adapter
 - [ ] T10 rules + evaluator + consistency
 - [ ] T11 handler + pipeline
 - [ ] T12 corpora

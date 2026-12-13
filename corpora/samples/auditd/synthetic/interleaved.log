@@ -1,0 +1,6 @@
+type=SYSCALL msg=audit(1793956500.100:5001): arch=c000003e syscall=257 success=yes exit=3 ppid=1 pid=10 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 comm="cat" exe="/usr/bin/cat" key="mirage_honeytoken"
+type=SYSCALL msg=audit(1793956500.200:5002): arch=c000003e syscall=257 success=yes exit=3 ppid=1 pid=11 auid=4294967295 uid=33 gid=33 euid=33 suid=33 fsuid=33 comm="apache2" exe="/usr/sbin/apache2" key="other_watch"
+type=PATH msg=audit(1793956500.100:5001): item=0 name="/opt/backup/.aws/credentials" nametype=NORMAL
+type=PATH msg=audit(1793956500.200:5002): item=0 name="/etc/hosts" nametype=NORMAL
+type=EOE msg=audit(1793956500.200:5002):
+type=EOE msg=audit(1793956500.100:5001):
