@@ -10,7 +10,7 @@ instead of them.
 ```bash
 git clone https://github.com/<github-user>/<repo>.git mirage-mesh && cd mirage-mesh
 uv python install 3.14 && uv venv --python 3.14 .venv && uv pip install -e ".[dev,decoy]"
-.venv/bin/python -m pytest -q          # Windows: .\.venv\Scripts\python -m pytest -q   (expect 266 passed, 5 skipped)
+.venv/bin/python -m pytest -q          # Windows: .\.venv\Scripts\python -m pytest -q   (expect 267 passed, 5 skipped)
 .venv/bin/python scripts/run_eval.py   # Windows: .\.venv\Scripts\python scripts\run_eval.py
 # the report: results/<timestamp>/report.md (the author's published one: docs/reproduction.md)
 ```
