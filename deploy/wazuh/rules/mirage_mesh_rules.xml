@@ -1,0 +1,68 @@
+<!--
+  Mirage Mesh rules (paper Sec. V, Fig. 1): 100200 base, 100201-100204 per layer, 100210 critical.
+  Rule levels are PLACEHOLDERS (open question Q10; the paper does not give them).
+  One ruleset over normalised fields: no decoy-specific logic except the layer tag + ATT&CK ids.
+  Deploy to the manager's /var/ossec/etc/rules/ (not done by this repository before T14).
+-->
+<group name="mirage_mesh,">
+
+  <rule id="100200" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="mirage_mesh.decoy_layer">\.+</field>
+    <description>Mirage Mesh decoy interaction: $(mirage_mesh.decoy_layer) $(mirage_mesh.event_action)</description>
+  </rule>
+
+  <rule id="100201" level="10">
+    <if_sid>100200</if_sid>
+    <field name="mirage_mesh.decoy_layer">^network$</field>
+    <description>Mirage Mesh network layer: $(mirage_mesh.event_action)</description>
+    <mitre>
+      <id>T1046</id>
+      <id>T1059</id>
+      <id>T1078</id>
+      <id>T1105</id>
+      <id>T1110</id>
+    </mitre>
+    <group>mirage_mesh_network,</group>
+  </rule>
+
+  <rule id="100202" level="10">
+    <if_sid>100200</if_sid>
+    <field name="mirage_mesh.decoy_layer">^system$</field>
+    <description>Mirage Mesh system layer: $(mirage_mesh.event_action)</description>
+    <mitre>
+      <id>T1078</id>
+      <id>T1110</id>
+      <id>T1548</id>
+    </mitre>
+    <group>mirage_mesh_system,</group>
+  </rule>
+
+  <rule id="100203" level="10">
+    <if_sid>100200</if_sid>
+    <field name="mirage_mesh.decoy_layer">^software$</field>
+    <description>Mirage Mesh software layer: $(mirage_mesh.event_action)</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1595</id>
+    </mitre>
+    <group>mirage_mesh_software,</group>
+  </rule>
+
+  <rule id="100204" level="10">
+    <if_sid>100200</if_sid>
+    <field name="mirage_mesh.decoy_layer">^data$</field>
+    <description>Mirage Mesh data layer: $(mirage_mesh.event_action)</description>
+    <mitre>
+      <id>T1552</id>
+    </mitre>
+    <group>mirage_mesh_data,</group>
+  </rule>
+
+  <rule id="100210" level="13">
+    <if_sid>100201,100202,100203,100204</if_sid>
+    <field name="mirage_mesh.severity">^critical$</field>
+    <description>Mirage Mesh CRITICAL: $(mirage_mesh.decoy_layer) $(mirage_mesh.event_action)</description>
+  </rule>
+
+</group>
