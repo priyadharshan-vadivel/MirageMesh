@@ -103,6 +103,6 @@ def test_data_tailer_groups_and_flushes(tmp_path: Path) -> None:
 
 def test_main_once(tmp_path: Path) -> None:
     cfg = tmp_path / "c.toml"
-    cfg.write_text(CFG.read_text(encoding="utf-8").replace("/var/log/mirage-mesh", (tmp_path / "l").as_posix()),
-                   encoding="utf-8")
+    text = CFG.read_text(encoding="utf-8").replace("/var/log/mirage-mesh", (tmp_path / "l").as_posix())
+    cfg.write_text(text.replace("[paths]", f'[paths]\nstate_dir = "{(tmp_path / "st").as_posix()}"'), encoding="utf-8")
     assert main(["system", "--config", str(cfg), "--once"]) == 0
