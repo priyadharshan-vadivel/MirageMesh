@@ -1,0 +1,4 @@
+2026-11-04T09:20:01.100000+00:00 decoyhost sshd[2201]: Failed password for backup-admin from 198.51.100.23 port 40022 ssh2
+2026-11-04T09:20:09.200000+00:00 decoyhost sshd[2201]: Failed password for invalid user backup-admin from 198.51.100.23 port 40023 ssh2
+2026-11-04T09:21:00.300000+00:00 decoyhost sshd[2210]: pam_unix(sshd:session): session opened for user backup-admin(uid=1001) by (uid=0)
+Nov  4 09:21:30 decoyhost sudo:     backup-admin : TTY=pts/0 ; PWD=/home/backup-admin ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
