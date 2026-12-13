@@ -15,7 +15,8 @@ from mirage_mesh.evaluation.rule_eval import Match
 
 
 def make_alert(
-    fields: Mapping[str, Any], match: Match, location: str = "/var/log/mirage-mesh/x.jsonl"
+    fields: Mapping[str, Any], match: Match, location: str = "/var/log/mirage-mesh/x.jsonl",
+    schema_version: str | None = "1.0",
 ) -> dict[str, object]:
     rule: dict[str, object] = {
         "id": str(match.rule_id), "level": match.level, "description": match.description,
@@ -26,7 +27,8 @@ def make_alert(
     return {
         "timestamp": fields.get("timestamp"), "rule": rule, "agent": {"id": "000", "name": "decoyhost"},
         "manager": {"name": "wazuh-server"}, "location": location,
-        "data": {"mirage_mesh": dict(fields)},
+        # Listing 1 layout: schema_version is a sibling of mirage_mesh (Q5), i.e. data.schema_version.
+        "data": {"mirage_mesh": dict(fields), **({"schema_version": schema_version} if schema_version else {})},
     }
 
 

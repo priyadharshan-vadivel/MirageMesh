@@ -1152,5 +1152,5 @@ Implementation will not start until you approve this plan.
 - **Per-decoy log names (review T05a):** logs are `<decoy_id>.jsonl`, not `<layer>.jsonl`.
 - **Table III enforcement (review T05a):** every KB row has an `action_class`; the loader checks
   presence -> medium, credential_submission -> high, auth_success / command_exec / honeytoken_read -> critical.
-- **schema_version layout (Q5):** the paper's Listing 1 has it outside `mirage_mesh`; we emit it inside and accept both as input.
+- **schema_version layout (Q5):** the paper's Listing 1 has it outside `mirage_mesh`; we now emit it OUTSIDE, exactly as Listing 1 (decision reopened and changed after T13); the earlier inside layout is still accepted as input.
 - **Pipeline (T11):** AlertPipeline must call `validate_against_kb()` on events rebuilt from Wazuh and drop failures.

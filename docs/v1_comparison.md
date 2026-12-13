@@ -1,3 +1,8 @@
+> **Informational only. Nothing from V1 was adopted; the paper governs.**
+> Decision (2026-12-13): the research paper and `docs/PLAN.md` are the only source of truth. The V1 clone is no
+> longer used. The Q5 layout was changed to match the paper's Listing 1 on the paper's authority, not V1's.
+> The recommendations below (adopt / ask / single-VM) are withdrawn and none will be implemented.
+
 # V1 comparison (read-only reference)
 
 Reference: <https://github.com/priyadharshan-vadivel/Mirage-Mesh-cyber-deception-V1>, HEAD `f9f2078`

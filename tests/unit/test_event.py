@@ -14,9 +14,9 @@ SCHEMA = json.loads(
     (Path(__file__).parents[2] / "src/mirage_mesh/schema/decoy_alert_event.schema.json").read_text()
 )
 
-# The paper's Listing 1, verbatim. NOTE the layout difference: in the paper "schema_version" sits
-# OUTSIDE the "mirage_mesh" object, whereas Table II lists it as the 13th field. Decision Q5: we
-# emit it INSIDE; the paper's layout is still accepted as input.
+# The paper's Listing 1, verbatim: "schema_version" sits OUTSIDE the "mirage_mesh" object, while
+# Table II counts it as the 13th field. Decision Q5 (reopened): we emit exactly this layout; the
+# earlier inside layout is still accepted as input.
 LISTING1_PAPER = {
     "mirage_mesh": {
         "decoy_id": "network-ssh-cowrie-01", "decoy_layer": "network", "decoy_type": "fake_ssh",
@@ -27,21 +27,30 @@ LISTING1_PAPER = {
     },
     "schema_version": "1.0",
 }
-LISTING1 = {"mirage_mesh": {**LISTING1_PAPER["mirage_mesh"], "schema_version": "1.0"}}  # our layout
+LISTING1_INSIDE = {"mirage_mesh": {**LISTING1_PAPER["mirage_mesh"], "schema_version": "1.0"}}  # legacy layout
 BASE = dict(decoy_id="d", decoy_layer="network", decoy_type="fake_ssh", event_action="a", severity="high")
 
 
-def test_listing1_paper_layout_in_our_layout_out() -> None:
+def test_listing1_roundtrips_exactly() -> None:
     ev = DecoyAlertEvent.from_envelope(LISTING1_PAPER)
     out = ev.to_envelope()
-    assert out == LISTING1  # all 13 field values identical; only schema_version moved inside
-    assert set(out["mirage_mesh"]) == set(vocab.FIELDS) and len(vocab.FIELDS) == 13
+    assert out == LISTING1_PAPER  # golden: identical to the paper's Listing 1
+    assert set(out) == {"mirage_mesh", "schema_version"}
+    assert set(out["mirage_mesh"]) == set(vocab.FIELDS) - {"schema_version"}  # 12 inside + 1 outside = 13
+    assert len(vocab.FIELDS) == 13
     assert DecoyAlertEvent.from_envelope(out) == ev
     assert list(ev.to_fields()) == list(vocab.FIELDS)
+    assert jsonschema.Draft202012Validator(SCHEMA).is_valid(out)
+
+
+def test_legacy_inside_layout_still_read_and_normalised() -> None:
+    ev = DecoyAlertEvent.from_envelope(LISTING1_INSIDE)
+    assert ev == DecoyAlertEvent.from_envelope(LISTING1_PAPER)
+    assert ev.to_envelope() == LISTING1_PAPER  # normalised to the paper's layout
 
 
 def test_schema_version_conflict_rejected() -> None:
-    bad = {"mirage_mesh": {**LISTING1["mirage_mesh"]}, "schema_version": "2.0"}
+    bad = {"mirage_mesh": {**LISTING1_INSIDE["mirage_mesh"]}, "schema_version": "2.0"}
     with pytest.raises(SchemaValidationError):
         DecoyAlertEvent.from_envelope(bad)
 
@@ -104,8 +113,8 @@ _ok = st.fixed_dictionaries({}, optional={
 def test_json_schema_and_python_validator_agree(extra: dict[str, object]) -> None:
     data = {**BASE, **extra}
     try:
-        DecoyAlertEvent.from_fields(data)
+        DecoyAlertEvent.from_envelope({"mirage_mesh": data})
         py_ok = True
     except SchemaValidationError:
         py_ok = False
-    assert py_ok == jsonschema.Draft202012Validator(SCHEMA).is_valid(data)
+    assert py_ok == jsonschema.Draft202012Validator(SCHEMA).is_valid({"mirage_mesh": data})

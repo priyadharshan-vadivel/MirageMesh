@@ -112,7 +112,7 @@ class Harness:
         matches = self.rules.matches(decoded)
         deepest = self.rules.pick_deepest(matches)
         t4 = pc()
-        r.log_fidelity = decoded.get("mirage_mesh") == ev.to_fields()
+        r.log_fidelity = decoded == ev.to_envelope()
         ids = {m.rule_id for m in matches}
         r.base_rule_ok = BASE_RULE in ids
         r.layer_rule_ok = self.layer_rule.get(obs["layer"], -1) in ids
@@ -120,7 +120,10 @@ class Harness:
         if deepest is None:
             return r
         t4a = pc()
-        message = make_ar_message(make_alert(decoded["mirage_mesh"], deepest, str(path)))
+        alert = make_alert(
+            decoded["mirage_mesh"], deepest, str(path), schema_version=decoded.get("schema_version")
+        )
+        message = make_ar_message(alert)
         t5 = pc()
         parsed = self.pipeline.parse_and_validate(message)
         t6 = pc()

@@ -56,23 +56,26 @@ class AlertPipeline:
 
     @staticmethod
     def parse_alert(message: str | bytes) -> object:
-        """Extract ``parameters.alert.data.mirage_mesh`` from a Wazuh active-response message."""
+        """Extract the Listing 1 envelope (``data.mirage_mesh`` + sibling ``data.schema_version``)."""
         if len(message) > MAX_MESSAGE:
             raise ValueError("message too large")
         doc = json.loads(message)
         if not isinstance(doc, dict) or doc.get("command") != "add":
             raise ValueError("not an active-response add message")
         data = doc["parameters"]["alert"]["data"]
-        return data["mirage_mesh"]
+        env = {"mirage_mesh": data["mirage_mesh"]}
+        if "schema_version" in data:
+            env["schema_version"] = data["schema_version"]
+        return env
 
     def parse_and_validate(self, message: str | bytes) -> DecoyAlertEvent | Result:
         """Algorithm 2: ParseAlert + Validate. Returns the event, or the (dropped) Result."""
         try:
-            fields = self.parse_alert(message)
+            fields = self.parse_alert(message)  # the envelope
         except (ValueError, KeyError, TypeError, RecursionError) as exc:
             return self._drop(f"unparseable ({type(exc).__name__})", message)
         try:
-            event = DecoyAlertEvent.from_fields(fields)
+            event = DecoyAlertEvent.from_envelope(fields)
             validate_against_kb(event, self.kb)
         except SchemaValidationError as exc:
             return self._drop(f"invalid ({exc})", fields)

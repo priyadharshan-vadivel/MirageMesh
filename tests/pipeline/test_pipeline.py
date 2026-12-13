@@ -34,7 +34,7 @@ def event_for(dtype: str, action: str, **kw: object) -> DecoyAlertEvent:
 def ar(ev: DecoyAlertEvent) -> str:
     m = RULES.deepest(ev.to_envelope())
     assert m is not None
-    return make_ar_message(make_alert(ev.to_fields(), m))
+    return make_ar_message(make_alert(ev.to_payload(), m, schema_version=ev.schema_version))
 
 
 class Rec:

@@ -1,4 +1,9 @@
-# Proposal (EXTENSION, undecided): map `cowrie.session.file_upload` to the delivery stage
+# CLOSED. Not adopted: not in the paper; live delivery coverage remains a documented 6/7 gap.
+
+Decision (2026-12-13): the paper and docs/PLAN.md are the only source of truth. This proposal is kept as a record
+only. The knowledge base, rules, corpora and harness are unchanged (docs/known_differences.md #9).
+
+# Proposal (EXTENSION, was undecided): map `cowrie.session.file_upload` to the delivery stage
 
 Status: **proposal only. The knowledge base, rules, corpora and harness are NOT changed.** Decision after the live run.
 Everything here beyond the paper is an EXTENSION.
