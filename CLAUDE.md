@@ -38,7 +38,7 @@ After T05: report to user. After confirmation do T06-T13, then stop and show the
 - [x] T05a review fixes
 - [x] T06 network adapter
 - [x] T07 system adapter
-- [ ] T08 software decoy
+- [x] T08 software decoy
 - [ ] T09 data adapter
 - [ ] T10 rules + evaluator + consistency
 - [ ] T11 handler + pipeline
