@@ -1,0 +1,4 @@
+## Mirage Mesh data decoy (T14). Key names are matched by the adapter / config (data.watch_key).
+-w /opt/backup/.aws/credentials -p r -k mirage_honeytoken
+## Benign control: a second watched file under a DIFFERENT key (corpus category audit_other_key).
+-w /opt/backup/.aws/config -p r -k lab_other_key

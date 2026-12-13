@@ -1,0 +1,35 @@
+# Lab settings (T14). @DECOY_IP@ is substituted at provisioning. Console notifier is NOT used here:
+# the handler's stdout is execd's pipe (EXTENSION: file backend only on the decoy host).
+[paths]
+log_dir = "/var/log/mirage-mesh"
+orchestration_log = "/var/log/mirage-mesh/orchestration.log"
+state_dir = "/var/lib/mirage-mesh"
+
+[network]
+decoy_id = "network-ssh-cowrie-01"
+cowrie_log = "/opt/cowrie-run/var/log/cowrie/cowrie.json"
+
+[system]
+decoy_id = "system-account-01"
+account = "backup-admin"
+auth_log = "/var/log/auth.log"
+
+[software]
+decoy_id = "software-fakeadmin-01"
+bind = "@DECOY_IP@:8080"
+path = "/admin"
+
+[data]
+decoy_id = "data-honeytoken-01"
+watch_key = "mirage_honeytoken"
+honeytoken_path = "/opt/backup/.aws/credentials"
+audit_log = "/var/log/audit/audit.log"
+
+[notify]
+backends = ["file"]
+file = "/var/log/mirage-mesh/notifications.log"
+
+[evaluation]
+tau_seconds = 1.0
+weights = [0.2, 0.2, 0.2, 0.2, 0.2]
+seed = 20261213

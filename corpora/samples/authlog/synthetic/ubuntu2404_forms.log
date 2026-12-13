@@ -1,0 +1,4 @@
+2026-11-04T09:30:00.100000+00:00 decoyhost sudo:  backup-admin : user NOT in sudoers ; TTY=pts/0 ; PWD=/home/backup-admin ; USER=root ; COMMAND=/usr/bin/id
+2026-11-04T09:30:00.200000+00:00 decoyhost sudo: pam_unix(sudo:session): session opened for user root(uid=0) by backup-admin(uid=1002)
+2026-11-04T09:30:01.300000+00:00 decoyhost sshd[2300]: pam_unix(sshd:session): session opened for user backup-admin(uid=1002) by backup-admin(uid=0)
+2026-11-04T09:30:02.400000+00:00 decoyhost sshd[2301]: pam_unix(sshd:session): session opened for user backup-admin2(uid=1003) by (uid=0)

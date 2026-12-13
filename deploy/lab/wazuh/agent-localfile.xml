@@ -1,0 +1,8 @@
+
+<!-- Mirage Mesh (T14): one json localfile per decoy log, appended to the agent's ossec.conf. -->
+<ossec_config>
+  <localfile><log_format>json</log_format><location>/var/log/mirage-mesh/network-ssh-cowrie-01.jsonl</location></localfile>
+  <localfile><log_format>json</log_format><location>/var/log/mirage-mesh/system-account-01.jsonl</location></localfile>
+  <localfile><log_format>json</log_format><location>/var/log/mirage-mesh/software-fakeadmin-01.jsonl</location></localfile>
+  <localfile><log_format>json</log_format><location>/var/log/mirage-mesh/data-honeytoken-01.jsonl</location></localfile>
+</ossec_config>

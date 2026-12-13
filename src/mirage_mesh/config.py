@@ -22,6 +22,16 @@ class Settings:
     tau_seconds: float
     weights: tuple[float, ...]
     seed: int
+    # Lab/deployment wiring (EXTENSION: not part of the paper's method). Defaults keep old configs valid.
+    network_decoy_id: str = "network-ssh-cowrie-01"
+    system_decoy_id: str = "system-account-01"
+    software_decoy_id: str = "software-fakeadmin-01"
+    data_decoy_id: str = "data-honeytoken-01"
+    cowrie_log: str = "/opt/cowrie-run/var/log/cowrie/cowrie.json"
+    auth_log: str = "/var/log/auth.log"
+    audit_log: str = "/var/log/audit/audit.log"
+    software_bind: str = "127.0.0.1:8080"
+    state_dir: Path = Path("/var/lib/mirage-mesh")
 
 
 def load_settings(path: str | Path) -> Settings:
@@ -41,6 +51,15 @@ def load_settings(path: str | Path) -> Settings:
             tau_seconds=float(d["evaluation"]["tau_seconds"]),
             weights=weights,
             seed=int(d["evaluation"]["seed"]),
+            network_decoy_id=str(d.get("network", {}).get("decoy_id", Settings.network_decoy_id)),
+            system_decoy_id=str(d.get("system", {}).get("decoy_id", Settings.system_decoy_id)),
+            software_decoy_id=str(d.get("software", {}).get("decoy_id", Settings.software_decoy_id)),
+            data_decoy_id=str(d.get("data", {}).get("decoy_id", Settings.data_decoy_id)),
+            cowrie_log=str(d.get("network", {}).get("cowrie_log", Settings.cowrie_log)),
+            auth_log=str(d.get("system", {}).get("auth_log", Settings.auth_log)),
+            audit_log=str(d.get("data", {}).get("audit_log", Settings.audit_log)),
+            software_bind=str(d.get("software", {}).get("bind", Settings.software_bind)),
+            state_dir=Path(d.get("paths", {}).get("state_dir", Settings.state_dir)),
         )
     except (OSError, KeyError, TypeError, ValueError) as exc:
         raise ValueError(f"invalid configuration {path}: {exc!r}") from exc

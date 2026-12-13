@@ -24,7 +24,7 @@ Source of truth: `docs/PLAN.md` (approved plan). Paper PDF is not in the repo (`
 7. No VMs, system services, or touching /etc, /var, /opt. Everything up to T13 runs in the plain venv (`.venv`) with samples under `corpora/samples/`.
 
 ## Decisions on open questions
-Q1 11-action KB draft (provisional) · Q4 "low" valid in schema, metrics.ID raises on it · Q5 schema_version INSIDE `mirage_mesh` (13th field) · Q7 schema accepts T#### and T####.###, KB uses base IDs only · Q2/Q8/Q12/live lab undecided: do NOT start T14/T15.
+Q1 11-action KB draft (provisional) · Q4 "low" valid in schema, metrics.ID raises on it · Q5 schema_version INSIDE `mirage_mesh` (13th field) · Q7 schema accepts T#### and T####.###, KB uses base IDs only · Lab approved (Vagrant+VirtualBox, Ubuntu 24.04, Q2/Q12 decided); Q8 decided after logtest; do NOT start T15 or run `vagrant up` myself.
 
 ## Stop points
 After T05: report to user. After confirmation do T06-T13, then stop and show the reproduction report.
@@ -44,7 +44,8 @@ After T05: report to user. After confirmation do T06-T13, then stop and show the
 - [x] T11 handler + pipeline
 - [x] T12 corpora
 - [x] T13 harness + report + T13a latency alignment (STOPPED: awaiting user review; T14 not started, decisions Q1/Q2/Q8/Q12 recorded in review)
-- [ ] T14, T15 (blocked: Q2, Q8, Q12 undecided)
+- [x] T14 scripts+configs written (Vagrantfile, deploy/lab, tailers, lab_attack/lab_contract); NOT yet run: user runs `vagrant up` per docs/lab_setup.md
+- [ ] T15 (live run + E9; blocked on user running T14 lab and deciding Q8 after the R7 logtest result)
 
 ## Notes
 - T13b done: fsync diagnostic (scripts/fsync_probe.py, docs/data/). Canonical repo = WSL2 ~/mirage-mesh (ext4); the Windows folder is a mirror. Benchmarks must run on WSL ext4 (paper-matching: Ubuntu 26.04, kernel 6.6.87.2, CPython 3.14.4).
