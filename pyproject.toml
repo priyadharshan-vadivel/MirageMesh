@@ -22,6 +22,7 @@ mirage_mesh = ["kb/*.toml", "schema/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--basetemp=.pytest_tmp"
 pythonpath = ["src"]
 
 [tool.ruff]
