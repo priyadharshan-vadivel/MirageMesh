@@ -16,10 +16,18 @@ ok "auth.log readable by group adm (mirage)"       "sudo -u mirage test -r /var/
 ok "audit.log readable by mirage"                  "sudo -u mirage test -r /var/log/audit/audit.log"
 ok "AR wrapper installed"                          "test -x /var/ossec/active-response/bin/mirage_mesh_handler"
 ok "mirage handler importable from the venv"       "/opt/mirage-mesh/venv/bin/python -c 'import mirage_mesh.pipeline.handler'"
+ok "backup-admin has no ssh keys"                  "! test -s /home/backup-admin/.ssh/authorized_keys && ! test -s /home/backup-admin/.ssh/authorized_keys2"
+ok "backup-admin absent from sudoers files"        "! grep -rqE '^[^#]*backup-admin' /etc/sudoers /etc/sudoers.d"
 if ss -ltn | grep -q ':2200'; then
-  ok "HARDENED: sshd 2200 not bound to a wildcard" "! ss -ltn | grep -E '(0\.0\.0\.0|\*|\[::\]):2200'"
-  ok "HARDENED: nothing but the redirect answers on 22" "! ss -ltn | grep -E ':22\s'"
-  ok "HARDENED: redirect 22->2222 present"         "iptables -t nat -S PREROUTING | grep -q 'REDIRECT --to-ports 2222'"
+  eff() { sshd -T -C "user=$1,host=lab,addr=192.168.60.1" 2>/dev/null; }
+  ok "HARDENED: sshd Port is 2200"                  "eff alice | grep -qix 'port 2200'"
+  ok "HARDENED: ListenAddress is one host-only IP"   "[ \$(eff alice | grep -ci '^listenaddress ') -eq 1 ] && eff alice | grep -i '^listenaddress ' | grep -qE ' 192\\.168\\.[0-9]+\\.[0-9]+:2200'"
+  ok "HARDENED: no wildcard listener on 2200"        "! ss -ltn | grep -E '(0\\.0\\.0\\.0|\\*|\\[::\\]):2200'"
+  ok "HARDENED: nothing but the redirect answers 22" "! ss -ltn | grep -E ':22\\s'"
+  ok "HARDENED: AllowUsers is exactly backup-admin + alice" "[ \"\$(eff alice | awk 'tolower(\$1)==\"allowusers\"{print \$2}' | sort | tr '\\n' ' ')\" = 'alice backup-admin ' ]"
+  ok "HARDENED: alice is key-only"                   "eff alice | grep -qix 'passwordauthentication no' && eff alice | grep -qix 'authenticationmethods publickey'"
+  ok "HARDENED: backup-admin is password-only"       "eff backup-admin | grep -qix 'passwordauthentication yes' && eff backup-admin | grep -qix 'pubkeyauthentication no' && eff backup-admin | grep -qix 'authenticationmethods password'"
+  ok "HARDENED: redirect 22->2222 present"           "iptables -t nat -S PREROUTING | grep -q 'REDIRECT --to-ports 2222'"
 else
   echo "NOTE pre-hardening: sshd still on 22 (expected until the harden step)"
 fi

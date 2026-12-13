@@ -68,3 +68,33 @@ def test_honeytoken_values_are_fake_in_every_deploy_file() -> None:
     for p in TEXT:
         t = p.read_text(encoding="utf-8")
         assert not re.search(r"AKIA(?!IOSFODNN7EXAMPLE)[A-Z0-9]{16}", t), p
+
+
+def test_hardening_allowusers_and_auth_methods() -> None:
+    h = (ROOT / "deploy/lab/harden-decoy.sh").read_text(encoding="utf-8")
+    assert "AllowUsers backup-admin alice" in h and "ListenAddress ${DECOY_IP}" in h
+    alice = h.split("Match User alice")[1].split("Match User backup-admin")[0]
+    assert "AuthenticationMethods publickey" in alice and "PasswordAuthentication no" in alice
+    ba = h.split("Match User backup-admin")[1]
+    assert "AuthenticationMethods password" in ba and "PubkeyAuthentication no" in ba
+    assert "rm -rf /home/backup-admin/.ssh" in h
+
+
+def test_verify_script_checks_every_hardening_item() -> None:
+    v = (ROOT / "deploy/lab/verify-decoy.sh").read_text(encoding="utf-8")
+    for needle in ("sshd Port is 2200", "ListenAddress is one host-only IP", "no wildcard listener on 2200",
+                   "AllowUsers is exactly backup-admin + alice", "alice is key-only", "backup-admin is password-only",
+                   "backup-admin has no ssh keys", "backup-admin is NOT in sudoers", "absent from sudoers files"):
+        assert needle in v, needle
+
+
+def test_collect_script_redacts_and_never_copies_key_files() -> None:
+    t = (ROOT / "scripts/lab_collect.ps1").read_text(encoding="utf-8")
+    assert "function Redact" in t and "PRIVATE KEY" in t and "Mirage-Lab-Not-A-Secret-1" in t
+    assert "Copy-Item" not in t and "scp" not in t  # content is fetched as text and redacted, never copied as files
+
+
+def test_delivery_gap_is_documented_and_kb_unchanged() -> None:
+    assert (ROOT / "docs/proposals/delivery_upload.md").read_text(encoding="utf-8").count("EXTENSION") >= 3
+    assert "6/7" in (ROOT / "docs/reproduction.md").read_text(encoding="utf-8")
+    assert "file_upload" not in (ROOT / "src/mirage_mesh/kb/knowledge_base.toml").read_text(encoding="utf-8")

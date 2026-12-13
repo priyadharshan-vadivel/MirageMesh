@@ -45,6 +45,7 @@ After T05: report to user. After confirmation do T06-T13, then stop and show the
 - [x] T12 corpora
 - [x] T13 harness + report + T13a latency alignment (STOPPED: awaiting user review; T14 not started, decisions Q1/Q2/Q8/Q12 recorded in review)
 - [x] T14 scripts+configs written (Vagrantfile, deploy/lab, tailers, lab_attack/lab_contract); NOT yet run: user runs `vagrant up` per docs/lab_setup.md
+- [x] T14a pre-run fixes (AllowUsers hardening + verify checks, lab_collect.ps1, troubleshooting, 6/7 live-coverage note, docs/proposals/delivery_upload.md = undecided EXTENSION)
 - [ ] T15 (live run + E9; blocked on user running T14 lab and deciding Q8 after the R7 logtest result)
 
 ## Notes

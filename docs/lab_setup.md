@@ -16,8 +16,9 @@ EXTENSION and is never compared with the paper's Table VII.
 | Windows host | 192.168.60.1 | n/a | attacker (`scripts/lab_attack.py`), admin SSH, payload server |
 
 * Decoy host after hardening: Cowrie answers on **22** (iptables REDIRECT 22->2222 for the host-only IP);
-  real sshd is on **2200**, bound to 192.168.60.11 only; `backup-admin` can log in by password and is **not** a
-  sudoer; admin user `alice` is key-only (sudo).
+  real sshd is on **2200**, bound to 192.168.60.11 only with `AllowUsers backup-admin alice`; `backup-admin` logs in
+  by password only, has no keys and is **not** a sudoer; the lab admin `alice` is key-only (sudo). After hardening the
+  Vagrant `vagrant` user can no longer log in to the decoy (use `lab-ssh.ps1`, which uses `alice`).
 * Event path: native log -> tailer (`mirage-mesh-tail@network|system|data`) / gunicorn fake admin ->
   `/var/log/mirage-mesh/<decoy_id>.jsonl` -> Wazuh agent -> manager rules 100200-100210 -> active response
   (`location local`, the decoy host) -> `mirage_mesh_handler` (tees stdin to `ar-capture/`, then the pipeline).
@@ -96,6 +97,7 @@ PS>  vagrant ssh mirage-wazuh -c "sudo systemctl is-active wazuh-manager; dpkg-q
 PS>  vagrant up mirage-decoy
 PS>  vagrant ssh mirage-wazuh -c "sudo /var/ossec/bin/agent_control -l"      # decoy agent should be Active
 PS>  vagrant ssh mirage-decoy -c "sudo verify-decoy.sh"                     # every line PASS (hardening lines absent)
+PS>  powershell -File scripts\lab_collect.ps1 -Stage pre                     # saves the "before hardening" evidence
 ```
 Demo profile instead (never for experiments): `$env:MM_WAZUH_PROFILE='full'; vagrant up mirage-wazuh`.
 If the manager needs more memory: `$env:MM_WAZUH_RAM='4096'` before `vagrant up`.
@@ -105,7 +107,7 @@ If the manager needs more memory: `$env:MM_WAZUH_RAM='4096'` before `vagrant up`
 PS>  powershell -File deploy\lab\windows\lab-snapshot.ps1 take provisioned
 PS>  vagrant provision mirage-decoy --provision-with harden
 PS>  Start-Sleep 20
-PS>  powershell -File deploy\lab\windows\lab-ssh.ps1 decoy "sudo verify-decoy.sh"   # now includes HARDENED lines
+PS>  powershell -File deploy\lab\windows\lab-ssh.ps1 decoy "sudo verify-decoy.sh"   # now includes HARDENED lines (as alice)
 PS>  powershell -File deploy\lab\windows\lab-isolate.ps1 all
 PS>  powershell -File deploy\lab\windows\lab-snapshot.ps1 take isolated
 ```
@@ -135,12 +137,16 @@ is decided by you after reading it.
 PS>  curl.exe -s http://192.168.60.11:8080/admin | Out-Null       # one software-decoy event
 PS>  Start-Sleep 10
 PS>  powershell -File deploy\lab\windows\lab-ssh.ps1 decoy "ls -l /var/log/mirage-mesh/ar-capture/"
-PS>  $kd = ".vagrant\machines\mirage-decoy\virtualbox\private_key"
-PS>  scp -i $kd -P 2200 "vagrant@192.168.60.11:/var/log/mirage-mesh/ar-capture/*.json" tests\fixtures\wazuh\
+PS>  scp -i C:\lab\keys\lab_admin -P 2200 "alice@192.168.60.11:/var/log/mirage-mesh/ar-capture/*.json" tests\fixtures\wazuh\
 PS>  python -m pytest tests\pipeline\test_ar_contract.py -q
 ```
 Look at the fixture before committing it (it holds the agent name and IPs, all lab-internal). If the capture
 directory is empty, the AR did not fire: send me the `ls` output and `/var/ossec/logs/active-responses.log`.
+
+**Step 8b: collect the evidence in one folder** (keys and passwords are stripped; skim before sharing)
+```
+PS>  powershell -File scripts\lab_collect.ps1 -Stage post        # default folder C:\lab\collect
+```
 
 **Step 9: attacker smoke test** (T15 is the real run; this only proves the plumbing)
 ```
@@ -154,7 +160,52 @@ run elevated, after the host-only adapter exists, replacing the alias with the o
 
 **Teardown (only these two VMs):** `vagrant destroy mirage-decoy mirage-wazuh`. Never use `vagrant global-status` to delete anything.
 
-## 5. What may go wrong on first run (report, do not patch around)
+## 5. Expected live coverage
+
+Live kill-chain coverage is expected to be **6/7**: the delivery stage is reached only by `ssh_file_download`, which
+cannot fire here (known difference #9; Cowrie blocks `wget` to private addresses and the lab stays isolated). The
+harness covers **7/7** (E5). The live run reports 6/7 and labels the gap. A possible upload-based mapping is only a
+proposal: `docs/proposals/delivery_upload.md`. The knowledge base is unchanged.
+
+## 6. Troubleshooting
+
+General: run `scripts\lab_collect.ps1` and send the folder. Paths below are on the VM unless marked PS. Commands marked
+(from memory) are standard Wazuh/VirtualBox tooling that I did not verify against fetched pages.
+
+**`vagrant up` hangs at "Waiting for machine to boot"** (VirtualBox with a WSL2/Hyper-V/Windows Hypervisor Platform backend is slow, and can stall)
+1. Wait the full `boot_timeout` (600 s in the Vagrantfile). A first boot after the box import is the slowest.
+2. `wsl --shutdown`, close memory-heavy apps, retry. Check free RAM with `lab-preflight.ps1`.
+3. PS: `vagrant halt mirage-wazuh -f` (or `VBoxManage controlvm mirage-wazuh poweroff`, lab VMs only), then `vagrant up --debug 2>&1 | Tee-Object up.log`.
+4. Look at the VM log: `%USERPROFILE%\VirtualBox VMs\<vm>\Logs\VBox.log` (search for `NEM`, `VERR_`, `Guru`). Send me the last ~100 lines and `up.log`; do not change Windows hypervisor settings on your own.
+5. `VBoxManage showvminfo mirage-wazuh --machinereadable | findstr VMState` shows whether the VM is running while Vagrant still waits (SSH not reachable yet vs VM not started).
+6. As a diagnostic only, try 1 vCPU (edit `vb.cpus`); record it, because it changes every timing.
+
+**Agent is not "Active" in `agent_control -l`**
+1. Decoy: `sudo systemctl status wazuh-agent`; `sudo tail -n 50 /var/ossec/logs/ossec.log` (look for enrollment / connection errors).
+2. Reachability decoy -> manager over the host-only net: `ping -c2 192.168.60.10`; `nc -vz 192.168.60.10 1514` and `1515` (ports from Wazuh's architecture page, summary).
+3. Manager: `sudo systemctl status wazuh-manager`; `sudo tail -n 80 /var/ossec/logs/ossec.log`; `sudo ss -ltn | grep -E '1514|1515'`.
+4. Agent enrolled before the manager was ready: on the decoy, `sudo systemctl restart wazuh-agent`; if still pending, re-enrol with `sudo /var/ossec/bin/agent-auth -m 192.168.60.10` (from memory; check `ls /var/ossec/bin`) then restart the agent.
+5. Clock skew or an old agent record: `date` on both VMs; `sudo /var/ossec/bin/manage_agents -l` on the manager (from memory).
+
+**`wazuh_logtest.py --probe` errors**
+* `FileNotFoundError` / connection refused on `/var/ossec/queue/sockets/logtest`: the manager is not running or logtest is disabled (`<rule_test><enabled>` in ossec.conf, summary of the testing page). `sudo ls -l /var/ossec/queue/sockets/`.
+* `PermissionError`: run with `sudo`.
+* An `"error"` field in the JSON reply, or a request-format complaint: **the request layout is the unverified part**. Do not edit results by hand. Send me the full probe output (`logtest-probe.txt` from `lab_collect.ps1`). Fallback that needs no request format: `sudo /var/ossec/bin/wazuh-logtest`, paste one line from `contract_events.jsonl`, and note the rule it reports.
+* Reply shows no rule for any line: rules not loaded. `sudo /var/ossec/bin/wazuh-analysisd -t` (from memory) prints rule-file errors; check `/var/ossec/etc/rules/mirage_mesh_rules.xml` exists and the manager was restarted.
+* Timeouts after many lines: the script reuses one session token; if it fails mid-run, rerun the whole file (the output file is rewritten).
+
+**No active-response message captured** (`ar-capture/` empty)
+Work down the chain; the first step that fails is the culprit.
+1. Event written? Decoy: `tail -n 2 /var/log/mirage-mesh/software-fakeadmin-01.jsonl` (after the `curl` in Step 8).
+2. Shipped and matched? Manager: `sudo tail -n 3 /var/ossec/logs/alerts/alerts.json` should show a rule in 100200-100210. If not: the agent's `localfile` blocks (`grep mirage-mesh /var/ossec/etc/ossec.conf` on the decoy) and Wazuh `ossec.log` errors on the manager side.
+3. Alert present but no AR: the manager's `ossec.conf` must contain `mirage_mesh_handler` (command + active-response) and the manager must have been restarted; the AR config is pushed to the agent (`/var/ossec/etc/shared/ar.conf` on the agent, from memory). `rules_group` partial matching is unverified: try the exact group name with a trailing comma (`mirage_mesh,`) as a diagnostic and report it.
+4. AR triggered but the script failed: decoy `sudo tail -n 60 /var/ossec/logs/active-responses.log`; `ls -l /var/ossec/active-response/bin/mirage_mesh_handler` (must be `-rwxr-x--- root wazuh`).
+5. Run the wrapper by hand with a fixture-shaped message: `echo '{}' | sudo /var/ossec/active-response/bin/mirage_mesh_handler` creates a capture file (invalid content is dropped by the pipeline, which is fine for this plumbing test; delete that file so it is not mistaken for a real capture).
+6. Handler ran but nothing notified: `sudo tail /var/log/mirage-mesh/orchestration.log /var/log/mirage-mesh/notifications.log`.
+
+**Other**: `Permissions for 'C:\lab\keys\lab_admin' are too open` -> `icacls C:\lab\keys\lab_admin /inheritance:r /grant:r "$($env:USERNAME):(R)"`. `Connection refused` on the decoy port 2200 before hardening is expected (sshd is still on 22; use `lab-ssh.ps1 decoy -Pre ...`).
+
+## 7. What may go wrong on first run (report, do not patch around)
 
 - Box download or `box_architecture`: `vagrant box add bento/ubuntu-24.04 --box-version 202510.26.0 --provider virtualbox --architecture amd64`.
 - VirtualBox host-only creation can prompt for UAC; allow it. If it refuses 192.168.60.x, tell me the exact error.

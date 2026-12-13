@@ -34,7 +34,8 @@ Recorded per review instruction (T10). The rule design is NOT changed (no EXTENS
    tag v3.1.11). With the lab isolated, the payload server on the host-only IP is unreachable for `wget`;
    Cowrie then prints "unable to resolve host address" and logs no file-download event. `scripts/lab_attack.py`
    still sends the command and records the outcome; T15 must count the 6 corpus observations of that action
-   as a live-lab gap, not as a detection failure. Patching Cowrie's block list was NOT done (third-party code).
+   as a live-lab gap, not as a detection failure. **Accepted (T14a): live kill-chain coverage is expected to be 6/7
+   (no delivery stage) while the harness covers 7/7.** Proposal for an upload mapping: docs/proposals/delivery_upload.md. Patching Cowrie's block list was NOT done (third-party code).
 10. **System decoy is reached on the management port.** After hardening, real sshd listens only on
     `<decoy ip>:2200` and port 22 is redirected to Cowrie. The decoy account `backup-admin` (password login,
     no sudo) is therefore attacked on 2200, next to the key-only admin user. The whole network is host-only, so
@@ -45,6 +46,14 @@ Recorded per review instruction (T10). The rule design is NOT changed (no EXTENS
     off (`notify.backends = ["file"]`) because the handler's stdout is execd's pipe.
 12. **Honeytoken mode 0644** so the unprivileged decoy account can read it (reading it is the signal). The
     corpus synthetic audit sample shows 0600; real audit records come from the lab in T15.
+    **Decision (T14a): ACCEPTED, matches Q2.** Hardening binds sshd to the host-only IP only; `AllowUsers backup-admin alice`;
+    `alice` is key-only (`AuthenticationMethods publickey`); `backup-admin` is password-only (`PubkeyAuthentication no`,
+    no `.ssh`, not in sudoers). Consequence for the live benign traffic: users outside `AllowUsers` (`deploy`,
+    `backup-admin2`, nonexistent lookalikes) are refused by sshd with "not allowed"/"Invalid user" lines, **not**
+    "Failed password for ..." lines, so the live `failed_other` / `lookalike` benign steps are weaker tests of the
+    adapter than the synthetic corpus lines are. T15 reports them as such. (Adding the benign accounts to AllowUsers
+    would restore the lines; not done, per the review decision.) The Vagrant `vagrant` user can no longer log in to
+    the decoy after hardening; `lab-ssh.ps1 decoy` uses `alice` and the lab key.
 13. **Unverified until the first lab run** (see docs/lab_setup.md "Facts and their status"): the logtest request
     JSON layout, whether execd passes environment variables, rule-group partial matching for `rules_group`,
     and a second `<ossec_config>` root in ossec.conf.

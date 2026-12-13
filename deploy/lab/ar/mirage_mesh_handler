@@ -3,7 +3,7 @@
 # 1. Tee the raw stdin message to the capture directory (source of the contract-test fixtures).
 # 2. Run the real handler from the project venv. Paths are fixed here because execd's environment is
 #    not guaranteed (not verified). Nothing from the message is ever passed to a shell.
-umask 027
+umask 022   # world-readable on purpose: lab-only content, fetched by the lab admin user with scp
 CAP=/var/log/mirage-mesh/ar-capture
 mkdir -p "$CAP" 2>/dev/null
 F="$CAP/$(date +%s%N).json"

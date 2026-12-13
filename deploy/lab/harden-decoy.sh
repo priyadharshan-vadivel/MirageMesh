@@ -6,13 +6,24 @@ set -euo pipefail
 cat > /etc/ssh/sshd_config.d/10-mirage-mesh.conf <<CONF
 Port 2200
 ListenAddress ${DECOY_IP}
+AllowUsers backup-admin alice
 PermitRootLogin no
 PasswordAuthentication no
 KbdInteractiveAuthentication no
-# The decoy account (and lookalikes/deploy) are password-reachable on purpose; everyone else is key-only.
-Match User backup-admin,backup-admin2,deploy
+# Lab admin: key only.
+Match User alice
+    PasswordAuthentication no
+    PubkeyAuthentication yes
+    AuthenticationMethods publickey
+# Decoy account: password only, never a key.
+Match User backup-admin
     PasswordAuthentication yes
+    PubkeyAuthentication no
+    AuthenticationMethods password
 CONF
+# backup-admin must have no keys and no sudo (re-asserted here, checked by verify-decoy.sh)
+rm -rf /home/backup-admin/.ssh
+gpasswd -d backup-admin sudo 2>/dev/null || true
 sshd -t
 systemctl enable --now mirage-mesh-redirect.service
 # Deferred, so this provisioner returns before the session it runs in is cut. 24.04 starts sshd from
