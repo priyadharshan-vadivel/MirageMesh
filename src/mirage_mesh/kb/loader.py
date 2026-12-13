@@ -20,6 +20,7 @@ class KBEntry(NamedTuple):
     severity: str
     stage: str
     techniques: tuple[str, ...]
+    action_class: str
 
 
 class KnowledgeBase:
@@ -46,9 +47,13 @@ class KnowledgeBase:
 
 
 def _entry(where: str, raw: Any) -> KBEntry:
-    if not isinstance(raw, dict) or set(raw) != {"severity", "stage", "techniques"}:
-        raise KnowledgeBaseError(f"{where}: needs exactly severity, stage, techniques")
-    sev, stage, techs = raw["severity"], raw["stage"], raw["techniques"]
+    if not isinstance(raw, dict) or set(raw) != {"severity", "stage", "techniques", "action_class"}:
+        raise KnowledgeBaseError(f"{where}: needs exactly severity, stage, techniques, action_class")
+    sev, stage, techs, klass = raw["severity"], raw["stage"], raw["techniques"], raw["action_class"]
+    if klass not in vocab.ACTION_CLASS_SEVERITY:
+        raise KnowledgeBaseError(f"{where}: action_class {klass!r} not in {list(vocab.ACTION_CLASS_SEVERITY)}")
+    if vocab.ACTION_CLASS_SEVERITY[klass] != sev:
+        raise KnowledgeBaseError(f"{where}: class {klass!r} requires severity {vocab.ACTION_CLASS_SEVERITY[klass]!r}")
     if sev not in KB_SEVERITIES:
         raise KnowledgeBaseError(f"{where}: severity {sev!r} not in {KB_SEVERITIES}")
     if stage not in vocab.STAGES:
@@ -59,7 +64,7 @@ def _entry(where: str, raw: Any) -> KBEntry:
         or not all(isinstance(t, str) and vocab.BASE_TECHNIQUE_RE.match(t) for t in techs)
     ):
         raise KnowledgeBaseError(f"{where}: techniques must be a non-empty list of base IDs T####")
-    return KBEntry(sev, stage, tuple(techs))
+    return KBEntry(sev, stage, tuple(techs), klass)
 
 
 def load_kb(path: Path = DEFAULT_PATH) -> KnowledgeBase:
