@@ -37,7 +37,7 @@ def _prepare(attack: list[dict[str, Any]]) -> list[tuple[DecoyAlertEvent, str]]:
         (ev,) = driver.inject(o["layer"], o["raw"])
         m = rules.pick_deepest(rules.matches(ev.to_envelope()))
         assert m is not None
-        out.append((ev, make_ar_message(make_alert(ev.to_fields(), m))))
+        out.append((ev, make_ar_message(make_alert(ev.to_payload(), m, schema_version=ev.schema_version))))
     return out
 
 

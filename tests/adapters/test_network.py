@@ -32,13 +32,15 @@ def test_each_action_fixture(name: str, exp: tuple[str, str]) -> None:
 def test_listing1_line_gives_listing1_event() -> None:
     ev = normalize(CowrieAdapter(), line("login_failed.json"))
     assert ev is not None
-    got = ev.to_fields()
+    env = ev.to_envelope()
+    assert env["schema_version"] == "1.0"  # Listing 1: sibling of mirage_mesh
+    got = env["mirage_mesh"]
     got.pop("timestamp")
     assert got == {
         "decoy_id": "network-ssh-cowrie-01", "decoy_layer": "network", "decoy_type": "fake_ssh",
         "event_action": "ssh_login_failed", "severity": "high", "kill_chain_stage": "credential_access",
         "mitre_techniques": ["T1110"], "source_ip": "198.51.100.23", "source_port": 51202,
-        "username": "root", "details": {"session": "a1", "username": "root"}, "schema_version": "1.0",
+        "username": "root", "details": {"session": "a1", "username": "root"},
     }
 
 

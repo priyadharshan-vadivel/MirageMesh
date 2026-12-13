@@ -91,9 +91,15 @@ class DecoyAlertEvent:
             out[f.name] = list(v) if f.name == "mitre_techniques" else v
         return out
 
+    def to_payload(self) -> dict[str, Any]:
+        """The ``mirage_mesh`` object of Listing 1: the 12 fields, without ``schema_version``."""
+        out = self.to_fields()
+        out.pop("schema_version")
+        return out
+
     def to_envelope(self) -> dict[str, Any]:
-        """Listing 1 envelope: ``{"mirage_mesh": {...13 fields...}}`` (Q5: schema_version inside)."""
-        return {vocab.ENVELOPE_KEY: self.to_fields()}
+        """Listing 1 envelope: ``{"mirage_mesh": {...12 fields...}, "schema_version": "1.0"}`` (Q5)."""
+        return {vocab.ENVELOPE_KEY: self.to_payload(), "schema_version": self.schema_version}
 
     @classmethod
     def from_fields(cls, data: object) -> DecoyAlertEvent:
@@ -116,8 +122,8 @@ class DecoyAlertEvent:
         if set(outer) - {"schema_version"}:
             raise SchemaValidationError(sorted(set(outer) - {"schema_version"})[0], "unknown top-level key")
         if "schema_version" in outer and isinstance(inner, dict):
-            # Paper's Listing 1 puts schema_version beside mirage_mesh; Q5 puts it inside. Accept both
-            # as input (EXTENSION), always emit the inside layout.
+            # Q5 (decided): we emit Listing 1's layout, schema_version OUTSIDE mirage_mesh. The earlier
+            # layout (inside) is still accepted as input (EXTENSION) so old logs stay readable.
             if inner.get("schema_version", outer["schema_version"]) != outer["schema_version"]:
                 raise SchemaValidationError("schema_version", "inside and outside values disagree")
             inner = {**inner, "schema_version": outer["schema_version"]}

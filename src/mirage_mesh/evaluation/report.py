@@ -234,6 +234,6 @@ def build_report(runs: list[dict[str, Any]], bench: dict[str, Any], env: dict[st
             "* System adapter matches the decoy account by whole-name equality, stricter than the plan's `\\b<account>\\b` "
             "(which would also accept `backup-admin-2`, `dev-backup-admin`). See docs/known_differences.md.",
             "* Rules are evaluated by a Python evaluator that reports every matching rule; live Wazuh alerts on the deepest only (R7).",
-            "* Schema layout: `schema_version` emitted inside `mirage_mesh` (Q5); the paper's outside placement is accepted as input.",
+            "* Schema layout: `schema_version` is emitted outside `mirage_mesh`, exactly as the paper's Listing 1 (Q5); the earlier inside layout is still accepted as input.",
             "* Knowledge base is provisional (Q1); corpus design counts and the benign split are ours.", ""]
     return "\n".join(out) + "\n"

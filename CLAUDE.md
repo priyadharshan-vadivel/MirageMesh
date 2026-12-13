@@ -24,7 +24,7 @@ Source of truth: `docs/PLAN.md` (approved plan). Paper PDF is not in the repo (`
 7. No VMs, system services, or touching /etc, /var, /opt. Everything up to T13 runs in the plain venv (`.venv`) with samples under `corpora/samples/`.
 
 ## Decisions on open questions
-Q1 11-action KB draft (provisional) · Q4 "low" valid in schema, metrics.ID raises on it · Q5 schema_version INSIDE `mirage_mesh` (13th field) · Q7 schema accepts T#### and T####.###, KB uses base IDs only · Lab approved (Vagrant+VirtualBox, Ubuntu 24.04, Q2/Q12 decided); Q8 decided after logtest; do NOT start T15 or run `vagrant up` myself.
+Q1 11-action KB draft (provisional) · Q4 "low" valid in schema, metrics.ID raises on it · Q5 schema_version OUTSIDE `mirage_mesh` as in Listing 1 (changed from inside; inside still accepted as input) · Q7 schema accepts T#### and T####.###, KB uses base IDs only · Lab approved (Vagrant+VirtualBox, Ubuntu 24.04, Q2/Q12 decided); Q8 decided after logtest; do NOT start T15 or run `vagrant up` myself.
 
 ## Stop points
 After T05: report to user. After confirmation do T06-T13, then stop and show the reproduction report.

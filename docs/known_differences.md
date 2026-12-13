@@ -22,6 +22,14 @@ Recorded per review instruction (T10). The rule design is NOT changed (no EXTENS
    captured user name for equality, so `backup-admin-2` and `dev-backup-admin` (which `\b` would
    match because `-` is a non-word character) are also rejected.
 
+## Schema layout (Q5, changed)
+
+0. **`schema_version` placement.** The earlier choice (inside `mirage_mesh`, as the 13th field) was changed to match the
+   paper's Listing 1: `{"mirage_mesh": {...12 fields...}, "schema_version": "1.0"}`. The emitter, JSON Schema,
+   `DecoyAlertEvent.to_envelope()`, the AR stand-in (`data.schema_version`) and the golden Listing 1 test follow it.
+   The reader still accepts the old inside layout and normalises it, so existing logs stay readable. No Wazuh rule
+   references `schema_version`, so no rule field path changed (live path would be `data.schema_version`).
+
 ## Lab (T14) additions
 
 7. **Ubuntu 24.04 instead of the paper's 26.04.** Wazuh's documented supported-OS list reaches 24.04
