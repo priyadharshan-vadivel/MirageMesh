@@ -21,6 +21,7 @@ class KBEntry(NamedTuple):
     stage: str
     techniques: tuple[str, ...]
     action_class: str
+    native: str
 
 
 class KnowledgeBase:
@@ -30,6 +31,13 @@ class KnowledgeBase:
     def lookup(self, decoy_type: str, action: str) -> KBEntry | None:
         """M_d(p). None when ``action`` is outside the domain of the decoy (Alg. 1 step 2)."""
         return self._table.get((decoy_type, action))
+
+    def action_for(self, decoy_type: str, native: str) -> str | None:
+        """Action whose native trigger is ``native`` (None if outside the decoy's domain)."""
+        for (t, a), e in self._table.items():
+            if t == decoy_type and e.native == native:
+                return a
+        return None
 
     def actions(self, decoy_type: str) -> tuple[str, ...]:
         return tuple(a for (t, a) in self._table if t == decoy_type)
@@ -47,9 +55,12 @@ class KnowledgeBase:
 
 
 def _entry(where: str, raw: Any) -> KBEntry:
-    if not isinstance(raw, dict) or set(raw) != {"severity", "stage", "techniques", "action_class"}:
-        raise KnowledgeBaseError(f"{where}: needs exactly severity, stage, techniques, action_class")
+    if not isinstance(raw, dict) or set(raw) != {"severity", "stage", "techniques", "action_class", "native"}:
+        raise KnowledgeBaseError(f"{where}: needs exactly severity, stage, techniques, action_class, native")
     sev, stage, techs, klass = raw["severity"], raw["stage"], raw["techniques"], raw["action_class"]
+    native = raw["native"]
+    if not isinstance(native, str) or not native:
+        raise KnowledgeBaseError(f"{where}: native must be a non-empty string")
     if klass not in vocab.ACTION_CLASS_SEVERITY:
         raise KnowledgeBaseError(f"{where}: action_class {klass!r} not in {list(vocab.ACTION_CLASS_SEVERITY)}")
     if vocab.ACTION_CLASS_SEVERITY[klass] != sev:
@@ -64,7 +75,7 @@ def _entry(where: str, raw: Any) -> KBEntry:
         or not all(isinstance(t, str) and vocab.BASE_TECHNIQUE_RE.match(t) for t in techs)
     ):
         raise KnowledgeBaseError(f"{where}: techniques must be a non-empty list of base IDs T####")
-    return KBEntry(sev, stage, tuple(techs), klass)
+    return KBEntry(sev, stage, tuple(techs), klass, native)
 
 
 def load_kb(path: Path = DEFAULT_PATH) -> KnowledgeBase:
@@ -82,6 +93,9 @@ def load_kb(path: Path = DEFAULT_PATH) -> KnowledgeBase:
             raise KnowledgeBaseError(f"decoy type {dtype!r} has no actions")
         for action, raw in actions.items():
             table[(dtype, action)] = _entry(f"{dtype}.{action}", raw)
+        natives = [table[(dtype, a)].native for a in actions]
+        if len(set(natives)) != len(natives):
+            raise KnowledgeBaseError(f"decoy type {dtype!r}: duplicate native trigger")
     return KnowledgeBase(table)
 
 

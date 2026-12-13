@@ -11,7 +11,8 @@ EIGHT = {"T1046", "T1059", "T1078", "T1105", "T1110", "T1548", "T1552", "T1595"}
 
 
 def test_lookup_known_and_unknown() -> None:
-    assert lookup("fake_ssh", "ssh_login_failed") == ("high", "credential_access", ("T1110",), "credential_submission")
+    entry = ("high", "credential_access", ("T1110",), "credential_submission", "cowrie.login.failed")
+    assert lookup("fake_ssh", "ssh_login_failed") == entry
     assert lookup("fake_ssh", "nope") is None
     assert lookup("decoy_account", "ssh_login_failed") is None  # actions are per decoy
 
@@ -40,6 +41,21 @@ def test_table_iii_classification() -> None:
         "ssh_login_success": "auth_success", "session_opened": "auth_success",
         "ssh_command": "command_exec", "ssh_file_download": "command_exec", "file_read": "honeytoken_read",
     }
+
+
+def test_native_triggers_unique_and_reverse_lookup() -> None:
+    kb = default_kb()
+    assert kb.action_for("fake_ssh", "cowrie.login.failed") == "ssh_login_failed"
+    assert kb.action_for("fake_ssh", "cowrie.client.version") is None
+    assert kb.action_for("decoy_account", "cowrie.login.failed") is None
+
+
+def test_duplicate_native_rejected(tmp_path: Path) -> None:
+    text = Path(__file__).parents[2].joinpath("src/mirage_mesh/kb/knowledge_base.toml").read_text(encoding="utf-8")
+    p = tmp_path / "kb.toml"
+    p.write_text(text.replace('"cowrie.login.success"', '"cowrie.login.failed"'), encoding="utf-8")
+    with pytest.raises(KnowledgeBaseError):
+        load_kb(p)
 
 
 def test_per_layer_technique_sets_match_table_iv() -> None:

@@ -35,7 +35,15 @@ After T05: report to user. After confirmation do T06-T13, then stop and show the
 - [x] T03 knowledge base + loader
 - [x] T04 emitter
 - [x] T05 normalize() (Alg. 1)
-- [ ] T06-T13 (wait for user confirmation after T05)
+- [x] T05a review fixes
+- [x] T06 network adapter
+- [ ] T07 system adapter
+- [ ] T08 software decoy
+- [ ] T09 data adapter
+- [ ] T10 rules + evaluator + consistency
+- [ ] T11 handler + pipeline
+- [ ] T12 corpora
+- [ ] T13 harness + report (STOP after, show report)
 - [ ] T14, T15 (blocked: Q2, Q8, Q12 undecided)
 
 ## Notes

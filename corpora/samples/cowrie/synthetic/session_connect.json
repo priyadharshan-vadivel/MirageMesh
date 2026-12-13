@@ -1,0 +1,1 @@
+{"eventid":"cowrie.session.connect","src_ip":"198.51.100.23","src_port":51202,"dst_ip":"192.0.2.10","dst_port":2222,"session":"a1","protocol":"ssh","message":"New connection: 198.51.100.23:51202 (192.0.2.10:2222) [session: a1]","sensor":"decoy","timestamp":"2026-11-04T09:14:00.100000Z"}
