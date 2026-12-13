@@ -9,3 +9,17 @@ results/*
 !results/.gitkeep
 .pytest_tmp/
 .venv314/
+.venv*/
+# lab secrets and local lab state
+.vagrant/
+*.key
+*.pem
+id_*
+lab_admin*
+.env
+# evidence folders written by scripts/lab_collect.ps1 when -Out points inside the repo
+collect/
+lab-collect*/
+# real captured lab logs: NOT committed until reviewed (use `git add -f` after reading them)
+corpora/samples/*/captured/*
+!corpora/samples/*/captured/README.txt
