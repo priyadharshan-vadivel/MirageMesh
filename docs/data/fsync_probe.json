@@ -1,6 +1,6 @@
 {
  "a_repo_dir_fsync": {
-  "dir": "/home/priyan/mirage-mesh/results/probe",
+  "dir": "<repo>/results/probe",
   "fs": "ext4 at /",
   "fsync": true,
   "n": 2000,
@@ -18,7 +18,7 @@
   "p95_us": 59.774
  },
  "c_repo_dir_no_fsync": {
-  "dir": "/home/priyan/mirage-mesh/results/probe",
+  "dir": "<repo>/results/probe",
   "fs": "ext4 at /",
   "fsync": false,
   "n": 2000,
