@@ -26,7 +26,7 @@ def _windows_fs(path: Path) -> str:
 
         buf = ctypes.create_unicode_buffer(64)
         root = os.path.splitdrive(path.resolve())[0] + "\\\\"
-        ok = ctypes.windll.kernel32.GetVolumeInformationW(root, None, 0, None, None, None, buf, 64)
+        ok = ctypes.windll.kernel32.GetVolumeInformationW(root, None, 0, None, None, None, buf, 64)  # type: ignore[attr-defined,unused-ignore]
         return buf.value if ok else "unknown"
     except Exception:
         return "unknown"
