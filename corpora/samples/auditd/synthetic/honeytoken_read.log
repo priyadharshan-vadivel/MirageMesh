@@ -1,0 +1,4 @@
+type=SYSCALL msg=audit(1793956442.511:4321): arch=c000003e syscall=257 success=yes exit=3 a0=ffffff9c a1=55d0 a2=0 a3=0 items=1 ppid=2100 pid=2200 auid=1000 uid=1001 gid=1001 euid=1002 suid=1001 fsuid=1001 egid=1001 sgid=1001 fsgid=1001 tty=pts0 ses=3 comm="cat" exe="/usr/bin/cat" subj=unconfined key="mirage_honeytoken"
+type=CWD msg=audit(1793956442.511:4321): cwd="/home/alice"
+type=PATH msg=audit(1793956442.511:4321): item=0 name="/opt/backup/.aws/credentials" inode=131 dev=08:01 mode=0100600 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0
+type=PROCTITLE msg=audit(1793956442.511:4321): proctitle=636174002F6F70742F6261636B75702F2E6177732F63726564656E7469616C73

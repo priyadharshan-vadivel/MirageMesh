@@ -1,0 +1,2 @@
+type=SYSCALL msg=audit(1793956600.100:6001): arch=c000003e syscall=257 success=yes exit=3 auid=1000 uid=1000 euid=1000 comm="vim" exe="/usr/bin/vim" key="config_changes"
+type=PATH msg=audit(1793956600.100:6001): item=0 name="/etc/ssh/sshd_config" nametype=NORMAL
