@@ -97,19 +97,19 @@ PS>  vagrant ssh mirage-wazuh -c "sudo systemctl is-active wazuh-manager; dpkg-q
 PS>  vagrant up mirage-decoy
 PS>  vagrant ssh mirage-wazuh -c "sudo /var/ossec/bin/agent_control -l"      # decoy agent should be Active
 PS>  vagrant ssh mirage-decoy -c "sudo verify-decoy.sh"                     # every line PASS (hardening lines absent)
-PS>  powershell -File scripts\lab_collect.ps1 -Stage pre                     # saves the "before hardening" evidence
+PS>  powershell -ExecutionPolicy Bypass -File scripts\lab_collect.ps1 -Stage pre                     # saves the "before hardening" evidence
 ```
 Demo profile instead (never for experiments): `$env:MM_WAZUH_PROFILE='full'; vagrant up mirage-wazuh`.
 If the manager needs more memory: `$env:MM_WAZUH_RAM='4096'` before `vagrant up`.
 
 **Step 6: snapshot, harden, isolate**
 ```
-PS>  powershell -File deploy\lab\windows\lab-snapshot.ps1 take provisioned
+PS>  powershell -ExecutionPolicy Bypass -File deploy\lab\windows\lab-snapshot.ps1 take provisioned
 PS>  vagrant provision mirage-decoy --provision-with harden
 PS>  Start-Sleep 20
-PS>  powershell -File deploy\lab\windows\lab-ssh.ps1 decoy "sudo verify-decoy.sh"   # now includes HARDENED lines (as alice)
-PS>  powershell -File deploy\lab\windows\lab-isolate.ps1 all
-PS>  powershell -File deploy\lab\windows\lab-snapshot.ps1 take isolated
+PS>  powershell -ExecutionPolicy Bypass -File deploy\lab\windows\lab-ssh.ps1 decoy "sudo verify-decoy.sh"   # now includes HARDENED lines (as alice)
+PS>  powershell -ExecutionPolicy Bypass -File deploy\lab\windows\lab-isolate.ps1 all
+PS>  powershell -ExecutionPolicy Bypass -File deploy\lab\windows\lab-snapshot.ps1 take isolated
 ```
 After hardening, `vagrant ssh/provision/halt` on the decoy no longer work (sshd moved, NAT unplugged). Use
 `lab-ssh.ps1`, `lab-snapshot.ps1`, and `VBoxManage controlvm mirage-decoy acpipowerbutton`. To change anything
@@ -117,16 +117,16 @@ on the decoy: `lab-snapshot.ps1 restore provisioned`, edit, re-harden. To use ap
 
 **Step 7: Wazuh contract checks** (correctness, not timing)
 ```
-PS>  python scripts\lab_contract.py export --out results\contract_events.jsonl
+PS>  .\.venv\Scripts\python scripts\lab_contract.py export --out results\contract_events.jsonl
 PS>  $k = ".vagrant\machines\mirage-wazuh\virtualbox\private_key"
-PS>  scp -i $k results\contract_events.jsonl vagrant@192.168.60.10:/tmp/
-PS>  powershell -File deploy\lab\windows\lab-ssh.ps1 wazuh "sudo python3 /usr/local/bin/wazuh_logtest.py /tmp/contract_events.jsonl /tmp/logtest.jsonl --probe"
+PS>  scp -o StrictHostKeyChecking=accept-new -i $k results\contract_events.jsonl vagrant@192.168.60.10:/tmp/
+PS>  powershell -ExecutionPolicy Bypass -File deploy\lab\windows\lab-ssh.ps1 wazuh "sudo python3 /usr/local/bin/wazuh_logtest.py /tmp/contract_events.jsonl /tmp/logtest.jsonl --probe"
 ```
 Read the probe output. If it is an error about the request, STOP and send it to me. If it shows a rule for the event:
 ```
-PS>  powershell -File deploy\lab\windows\lab-ssh.ps1 wazuh "sudo python3 /usr/local/bin/wazuh_logtest.py /tmp/contract_events.jsonl /tmp/logtest.jsonl"
-PS>  scp -i $k vagrant@192.168.60.10:/tmp/logtest.jsonl results\logtest.jsonl
-PS>  python scripts\lab_contract.py compare --events results\contract_events.jsonl --logtest results\logtest.jsonl
+PS>  powershell -ExecutionPolicy Bypass -File deploy\lab\windows\lab-ssh.ps1 wazuh "sudo python3 /usr/local/bin/wazuh_logtest.py /tmp/contract_events.jsonl /tmp/logtest.jsonl"
+PS>  scp -o StrictHostKeyChecking=accept-new -i $k vagrant@192.168.60.10:/tmp/logtest.jsonl results\logtest.jsonl
+PS>  .\.venv\Scripts\python scripts\lab_contract.py compare --events results\contract_events.jsonl --logtest results\logtest.jsonl
 ```
 `docs/data/lab_contract.json` records, per event: Python rule set vs the rule Wazuh really chose, and for the
 critical events whether 100210 alone alerts and whether the per-layer MITRE tags survive (risk **R7**, Q8). Q8
@@ -136,23 +136,27 @@ is decided by you after reading it.
 ```
 PS>  curl.exe -s http://192.168.60.11:8080/admin | Out-Null       # one software-decoy event
 PS>  Start-Sleep 10
-PS>  powershell -File deploy\lab\windows\lab-ssh.ps1 decoy "ls -l /var/log/mirage-mesh/ar-capture/"
-PS>  scp -i C:\lab\keys\lab_admin -P 2200 "alice@192.168.60.11:/var/log/mirage-mesh/ar-capture/*.json" tests\fixtures\wazuh\
-PS>  python -m pytest tests\pipeline\test_ar_contract.py -q
+PS>  powershell -ExecutionPolicy Bypass -File deploy\lab\windows\lab-ssh.ps1 decoy "ls -l /var/log/mirage-mesh/ar-capture/"
+PS>  scp -o StrictHostKeyChecking=accept-new -i C:\lab\keys\lab_admin -P 2200 "alice@192.168.60.11:/var/log/mirage-mesh/ar-capture/*.json" tests\fixtures\wazuh\
+PS>  .\.venv\Scripts\python -m pytest tests\pipeline\test_ar_contract.py -q
 ```
 Look at the fixture before committing it (it holds the agent name and IPs, all lab-internal). If the capture
 directory is empty, the AR did not fire: send me the `ls` output and `/var/ossec/logs/active-responses.log`.
 
 **Step 8b: collect the evidence in one folder** (keys and passwords are stripped; skim before sharing)
 ```
-PS>  powershell -File scripts\lab_collect.ps1 -Stage post        # default folder C:\lab\collect
+PS>  powershell -ExecutionPolicy Bypass -File scripts\lab_collect.ps1 -Stage post        # default folder C:\lab\collect
 ```
 
 **Step 9: attacker smoke test** (T15 is the real run; this only proves the plumbing)
 ```
-PS>  python -m venv C:\lab\venv-attack ; C:\lab\venv-attack\Scripts\pip install paramiko
-PS>  C:\lab\venv-attack\Scripts\python scripts\lab_attack.py --decoy 192.168.60.11 --dry-run
-PS>  C:\lab\venv-attack\Scripts\python scripts\lab_attack.py --decoy 192.168.60.11 --key C:\lab\keys\lab_admin --only benign --benign-per-category 1
+PS>  uv pip install -e ".[lab]"       # adds paramiko to the project venv (docs/DEPLOY.md Part A creates it with uv)
+PS>  .\.venv\Scripts\python scripts\lab_attack.py --decoy 192.168.60.11 --dry-run
+PS>  .\.venv\Scripts\python scripts\lab_attack.py --decoy 192.168.60.11 --key C:\lab\keys\lab_admin --only benign --benign-per-category 1
+```
+The full replay (all 12 attack sessions plus benign activity; appends to `results\lab_actions.jsonl`):
+```
+PS>  .\.venv\Scripts\python scripts\lab_attack.py --decoy 192.168.60.11 --key C:\lab\keys\lab_admin --payload-bind 192.168.60.1
 ```
 Optional firewall rule for the payload server (Cowrie 3.1.11 blocks the download anyway, see known difference 9);
 run elevated, after the host-only adapter exists, replacing the alias with the one `Get-NetAdapter` shows:

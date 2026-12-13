@@ -1,14 +1,28 @@
 # Mirage Mesh RI
 
-Reference implementation of *Mirage Mesh: A Multi-Layer Cyber Deception Framework for Linux
-Environments*. See `docs/PLAN.md` (source of truth) and `CLAUDE.md` (working rules, task status).
+Reference implementation of the paper *Mirage Mesh: A Multi-Layer Cyber Deception Framework for Linux
+Environments* (four decoys, one shared normaliser, one rule set, one alert pipeline, and the evaluation harness).
+Everything beyond the paper is labelled EXTENSION. Measured results are always shown beside the paper's, never
+instead of them.
 
-    python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"
-    pytest && ruff check . && mypy
+## Quick start (Part A: no VMs, any OS)
 
-Rebuild the reproduction report from stored measurements (no re-measuring):
+```bash
+git clone https://github.com/<github-user>/<repo>.git mirage-mesh && cd mirage-mesh
+uv python install 3.14 && uv venv --python 3.14 .venv && uv pip install -e ".[dev,decoy]"
+.venv/bin/python -m pytest -q          # Windows: .\.venv\Scripts\python -m pytest -q   (expect 266 passed, 5 skipped)
+.venv/bin/python scripts/run_eval.py   # Windows: .\.venv\Scripts\python scripts\run_eval.py
+# the report: results/<timestamp>/report.md (the author's published one: docs/reproduction.md)
+```
+(`uv` is installed with one command; see the guide.)
 
-    python scripts/rebuild_report.py docs/data/results_wsl2_ext4.json --also docs/data/results_windows_ntfs.json \
-        --probe docs/data/fsync_probe.json --out docs/reproduction.md
+## Documentation
 
-Re-measure: `python scripts/run_eval.py --repeats 3`; fsync diagnostic: `python scripts/fsync_probe.py --repo-dir <dir> --out <json>`.
+| Read | For |
+|---|---|
+| [docs/DEPLOY.md](docs/DEPLOY.md) | **Start here.** Full step-by-step setup on a new machine: Part A (code + harness) and Part B (live lab), with expected results, troubleshooting, reset and safety rules |
+| [docs/lab_setup.md](docs/lab_setup.md) | The live lab design (Vagrant + VirtualBox, Ubuntu 24.04), pinned versions and their verification status |
+| [docs/reproduction.md](docs/reproduction.md) | The reproduction report: measured numbers next to the paper's |
+| [docs/PLAN.md](docs/PLAN.md) | The approved plan (source of truth) |
+| [docs/known_differences.md](docs/known_differences.md) | Where models and the live system differ |
+| [CLAUDE.md](CLAUDE.md) | Working rules and task status |
