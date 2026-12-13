@@ -56,6 +56,27 @@ def environment(work_dir: Path) -> dict[str, Any]:
         except Exception:
             info["probe"] = "powershell hardware probe failed"
     else:
-        info["filesystem"] = "see mount"
-        info["cpu"] = platform.processor()
+        info.update(_linux(work_dir))
     return info
+
+
+def _linux(work_dir: Path) -> dict[str, Any]:
+    out: dict[str, Any] = {"kernel": platform.release()}
+    try:
+        osr = dict(ln.split("=", 1) for ln in Path("/etc/os-release").read_text().splitlines() if "=" in ln)
+        out["os"] = osr.get("PRETTY_NAME", "").strip('"')
+        cpu = next(ln for ln in Path("/proc/cpuinfo").read_text().splitlines() if ln.startswith("model name"))
+        out["cpu"] = cpu.split(":", 1)[1].strip()
+        mem = next(ln for ln in Path("/proc/meminfo").read_text().splitlines() if ln.startswith("MemTotal"))
+        out["ram_gb"] = round(int(mem.split()[1]) / 1048576, 1)
+        out["wsl2"] = "microsoft" in platform.release().lower()
+        real = str(work_dir.resolve())
+        best = ("", "")
+        for ln in Path("/proc/mounts").read_text().splitlines():
+            dev, mnt, fstype = ln.split()[:3]
+            if (real == mnt or real.startswith(mnt.rstrip("/") + "/")) and len(mnt) >= len(best[0]):
+                best = (mnt, fstype)
+        out["filesystem"] = f"{best[1]} (mounted at {best[0]})"
+    except Exception:
+        out.setdefault("filesystem", "unknown")
+    return out
