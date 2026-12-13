@@ -30,6 +30,11 @@ class Sink(Protocol):
 class Adapter(ABC):
     decoy_id: str
     decoy_type: str  # one of vocab.DECOY_TYPES; the layer follows from it
+    kb: KnowledgeBase | None = None  # None -> the default knowledge base
+
+    def action_for_native(self, native: str) -> str | None:
+        """Resolve a native trigger key to an action through the KB (no action names in adapters)."""
+        return (self.kb or default_kb()).action_for(self.decoy_type, native)
 
     @abstractmethod
     def parse_native(self, raw: object) -> Any | None:
@@ -55,7 +60,7 @@ def normalize(
     if parsed is None:
         return None
     action = adapter.action_of(parsed)
-    entry = (kb or default_kb()).lookup(adapter.decoy_type, action) if action else None  # 2. domain(M_d)
+    entry = (kb or adapter.kb or default_kb()).lookup(adapter.decoy_type, action) if action else None  # 2. domain(M_d)
     if action is None or entry is None:
         return None  # discard: no event
     ctx = adapter.extract_context(parsed)  # 4. context
