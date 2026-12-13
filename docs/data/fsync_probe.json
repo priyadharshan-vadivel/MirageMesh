@@ -1,0 +1,29 @@
+{
+ "a_repo_dir_fsync": {
+  "dir": "/home/priyan/mirage-mesh/results/probe",
+  "fs": "ext4 at /",
+  "fsync": true,
+  "n": 2000,
+  "mean_us": 3783.8915775,
+  "median_us": 3759.4335,
+  "p95_us": 4485.336
+ },
+ "b_tmpfs_fsync": {
+  "dir": "/dev/shm/mirage_probe",
+  "fs": "tmpfs at /dev/shm",
+  "fsync": true,
+  "n": 2000,
+  "mean_us": 30.702784,
+  "median_us": 22.468,
+  "p95_us": 59.774
+ },
+ "c_repo_dir_no_fsync": {
+  "dir": "/home/priyan/mirage-mesh/results/probe",
+  "fs": "ext4 at /",
+  "fsync": false,
+  "n": 2000,
+  "mean_us": 32.0496405,
+  "median_us": 22.438000000000002,
+  "p95_us": 62.609
+ }
+}
