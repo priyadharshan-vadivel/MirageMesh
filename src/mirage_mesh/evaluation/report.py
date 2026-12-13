@@ -105,7 +105,10 @@ def _summary(r: dict[str, Any], runs: list[dict[str, Any]], bench: dict[str, Any
     out = ["## Summary", "",
            "| Exp. | Claim | Paper | Ours | Status | Note |", "| --- | --- | --- | --- | --- | --- |"]
     out += [f"| {' | '.join(row)} |" for row in rows]
-    out += ["", "E9 (live Wazuh end-to-end latency) is not measured: T14/T15 are not started.", "",
+    out += ["", "E9 (live Wazuh end-to-end latency) is not measured: the lab scripts exist (T14) but T15, the live run, has not started. "
+            "**Expected live kill-chain coverage is 6/7, not 7/7.** The delivery stage is reached by a single KB action (the Cowrie file download), and Cowrie v3.1.11 "
+            "refuses `wget` to private addresses, so it cannot fire in the isolated lab (docs/known_differences.md #9). The harness covers 7/7 "
+            "(E5); the live run will report 6/7 and label the gap. Candidate mitigation, undecided: docs/proposals/delivery_upload.md (EXTENSION).", "",
             "**Q1 caveat.** The knowledge base is provisional. Three action mappings are inferred (marked in "
             "PLAN 5.1) and all native triggers (Cowrie eventids, auth.log / auditd patterns, HTTP routes) "
             "are our inference; the paper does not publish its action vocabulary. All inputs are synthetic and written by the "

@@ -21,7 +21,7 @@ def main() -> None:
     others = [json.loads(Path(p).read_text(encoding="utf-8")) for p in a.also]
     probe = json.loads(Path(a.probe).read_text(encoding="utf-8")) if a.probe else None
     report = build_report(d["runs"], d["bench"], d["env"], d["tests"], d["lines"], others, probe)
-    Path(a.out).write_text(report, encoding="utf-8")
+    Path(a.out).write_text(report, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

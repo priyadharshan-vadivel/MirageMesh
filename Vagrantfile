@@ -37,6 +37,7 @@ Vagrant.configure("2") do |config|
   config.vm.box_version = BOX_VERSION
   config.vm.box_architecture = "amd64"
   config.vm.box_check_update = false
+  config.vm.boot_timeout = 600                                  # VirtualBox on a WSL2 hypervisor boots slowly
   config.vm.synced_folder ".", "/vagrant", disabled: true     # file provisioner only
   config.ssh.insert_key = true
 
