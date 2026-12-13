@@ -1,0 +1,5 @@
+2026-12-13T19:20:00.000000+00:00 decoyhost sudo[300]: pam_unix(sudo:auth): authentication failure; logname=backup-admin uid=1002 euid=0 tty=/dev/pts/0 ruser=backup-admin rhost=  user=backup-admin
+2026-12-13T19:20:03.000000+00:00 decoyhost sudo[300]:  backup-admin : user NOT in sudoers ; TTY=pts/0 ; PWD=/home/backup-admin ; USER=root ; COMMAND=/usr/bin/id
+2026-12-13T19:20:10.000000+00:00 decoyhost sudo[301]:  backup-admin : 3 incorrect password attempts ; TTY=pts/0 ; PWD=/home/backup-admin ; USER=root ; COMMAND=/usr/bin/ls
+2026-12-13T19:20:11.000000+00:00 decoyhost sudo[302]: pam_unix(sudo:session): session opened for user root(uid=0) by backup-admin(uid=1002)
+2026-12-13T19:20:12.000000+00:00 decoyhost sudo[303]:     alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/id

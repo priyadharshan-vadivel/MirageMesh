@@ -48,12 +48,32 @@ Recorded per review instruction (T10). The rule design is NOT changed (no EXTENS
     corpus synthetic audit sample shows 0600; real audit records come from the lab in T15.
     **Decision (T14a): ACCEPTED, matches Q2.** Hardening binds sshd to the host-only IP only; `AllowUsers backup-admin alice`;
     `alice` is key-only (`AuthenticationMethods publickey`); `backup-admin` is password-only (`PubkeyAuthentication no`,
-    no `.ssh`, not in sudoers). Consequence for the live benign traffic: users outside `AllowUsers` (`deploy`,
-    `backup-admin2`, nonexistent lookalikes) are refused by sshd with "not allowed"/"Invalid user" lines, **not**
-    "Failed password for ..." lines, so the live `failed_other` / `lookalike` benign steps are weaker tests of the
-    adapter than the synthetic corpus lines are. T15 reports them as such. (Adding the benign accounts to AllowUsers
-    would restore the lines; not done, per the review decision.) The Vagrant `vagrant` user can no longer log in to
-    the decoy after hardening; `lab-ssh.ps1 decoy` uses `alice` and the lab key.
-13. **Unverified until the first lab run** (see docs/lab_setup.md "Facts and their status"): the logtest request
+    no `.ssh`, not in sudoers). The Vagrant `vagrant` user can no longer log in to the decoy after hardening;
+    `lab-ssh.ps1 decoy` uses `alice` and the lab key.
+    *T14b correction:* I earlier wrote that users outside `AllowUsers` would produce no "Failed password" lines. OpenSSH
+    source (auth.c / auth2.c, master) says otherwise: a denied user gets `User X from H not allowed because not listed
+    in AllowUsers`, and a password attempt then still logs `Failed password for invalid user X from IP port N ssh2`
+    (the user is treated as invalid); nonexistent users get `Invalid user X from IP port N` first. So the live
+    lookalike/other-user steps do exercise the adapter's "Failed password" path. Whether Ubuntu 24.04's sshd build
+    behaves identically is **verify live** (the password method itself, auth-passwd.c, was not read).
+13. **Unverified until13. **Unverified until the first lab run** (see docs/lab_setup.md "Facts and their status"): the logtest request
     JSON layout, whether execd passes environment variables, rule-group partial matching for `rules_group`,
     and a second `<ossec_config>` root in ossec.conf.
+
+## Log-format status (T14b: system adapter vs Ubuntu 24.04)
+
+Fixtures in `corpora/samples/authlog/synthetic/` (`formats_*`, `pam_uid_suffix`, `sudo_denial`, `sshd_denied_users`)
+are hand-written; `tests/adapters/test_system_formats.py` pins the behaviour. Status per format:
+
+| Format | Source | Status |
+|---|---|---|
+| `Failed password for [invalid user ]U from IP port N ssh2` | OpenSSH `auth.c auth_log()` (verbatim, master) | confirmed from source |
+| `User U from H not allowed because not listed in AllowUsers` | OpenSSH `auth.c allowed_user()` (verbatim) | confirmed from source; no event by design |
+| `Invalid user U from IP port N` | OpenSSH `auth.c getpwnamallow()` (verbatim) | confirmed from source; no event by design |
+| sudo denial `U : user NOT in sudoers ; TTY=.. ; PWD=.. ; USER=.. ; COMMAND=..` | sudo `logging.c` + `lib/eventlog/eventlog.c` (verbatim); syslog wraps it as `%8s : %s` | confirmed from source (left padding for names under 8 chars is handled by the whitespace in the pattern) |
+| `pam_unix(sudo:auth): authentication failure; ...`, `pam_unix(sshd:auth): ...`, `pam_unix(*:session): session opened for user U(uid=N) by ...` | PAM, not in the sources I read | **verify live** (adapter gives no event for the two `:auth` forms by design) |
+| Exactly one event per sudo attempt | sudo source: `log_denial()` writes one syslog line for a non-sudoer | confirmed from source; PAM auth lines never match, so never two events |
+| `N incorrect password attempts ; ... COMMAND=` line shape | sudo source says it is *not* written to syslog for a denied command | **verify live** (if it appears it still gives one event) |
+| Timestamp style in `/var/log/auth.log` on Ubuntu 24.04 | Debian sid `rsyslog.conf` sets no `$ActionFileDefaultTemplate` (verbatim); rsyslog docs call `RSYSLOG_FileFormat` "high-precision timestamps" (summary). The Ubuntu noble packaging page could not be fetched (HTTP 421) | **verify live**. The adapter accepts both the classic `Dec 13 19:00:00` and RFC 3339 (`2026-12-13T19:00:00.123456+05:30`) styles and the tests prove both give identical events |
+| `sudo -l -U backup-admin` wording "is not allowed to run sudo" | memory | **verify live** (used by `verify-decoy.sh`) |
+| auditd `log_format = ENRICHED` appends upper-case fields after 0x1d | memory | **verify live** (`enriched_ubuntu2404.log` is hand-written) |

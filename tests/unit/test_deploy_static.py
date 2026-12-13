@@ -84,7 +84,7 @@ def test_verify_script_checks_every_hardening_item() -> None:
     v = (ROOT / "deploy/lab/verify-decoy.sh").read_text(encoding="utf-8")
     for needle in ("sshd Port is 2200", "ListenAddress is one host-only IP", "no wildcard listener on 2200",
                    "AllowUsers is exactly backup-admin + alice", "alice is key-only", "backup-admin is password-only",
-                   "backup-admin has no ssh keys", "backup-admin is NOT in sudoers", "absent from sudoers files"):
+                   "backup-admin has no ssh keys", "may not run sudo", "absent from sudoers files"):
         assert needle in v, needle
 
 
@@ -98,3 +98,16 @@ def test_delivery_gap_is_documented_and_kb_unchanged() -> None:
     assert (ROOT / "docs/proposals/delivery_upload.md").read_text(encoding="utf-8").count("EXTENSION") >= 3
     assert "6/7" in (ROOT / "docs/reproduction.md").read_text(encoding="utf-8")
     assert "file_upload" not in (ROOT / "src/mirage_mesh/kb/knowledge_base.toml").read_text(encoding="utf-8")
+
+
+def test_verify_has_strict_sudo_checks_and_docs_forbid_provision_after_harden() -> None:
+    v = (ROOT / "deploy/lab/verify-decoy.sh").read_text(encoding="utf-8")
+    assert "sudo|admin|wheel" in v and "not allowed to run sudo" in v
+    t = (ROOT / "docs/lab_setup.md").read_text(encoding="utf-8")
+    assert "NEVER run `vagrant provision`" in t and "restore the `provisioned` snapshot" in t
+
+
+def test_collect_writes_captured_samples_redacted() -> None:
+    t = (ROOT / "scripts/lab_collect.ps1").read_text(encoding="utf-8")
+    for src in ("authlog", "auditd", "cowrie"):
+        assert f"SaveCaptured '{src}'" in t

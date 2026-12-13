@@ -9,3 +9,6 @@ RFC 5737 documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24).
 hand-written, from the 24.04 line forms the lab will produce ("user NOT in sudoers", the `by user(uid=N)`
 PAM suffix, auditd `log_format = ENRICHED` fields after a 0x1d separator). They are checked by tests;
 captured logs from the lab (T15) replace them.
+
+`*/captured/` (T14b) is where `scripts/lab_collect.ps1 -Stage post` writes REAL redacted lab logs. The adapter tests in
+`tests/adapters/test_captured.py` run on them when present and skip otherwise. Review before committing.

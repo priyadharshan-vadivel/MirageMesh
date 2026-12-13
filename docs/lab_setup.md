@@ -169,6 +169,13 @@ proposal: `docs/proposals/delivery_upload.md`. The knowledge base is unchanged.
 
 ## 6. Troubleshooting
 
+**After hardening, NEVER run `vagrant provision` (or `vagrant up --provision`, `vagrant reload --provision`) on the decoy.**
+Its SSH path is gone (sshd moved to 2200, `vagrant` user denied, NAT unplugged), so Vagrant cannot connect and a
+half-applied provision could leave the VM in an unknown state. To re-provision: restore the `provisioned` snapshot
+(`lab-snapshot.ps1 restore provisioned decoy`, then `VBoxManage startvm mirage-decoy --type headless`, and
+`lab-connect.ps1 decoy` if NAT is off), run `vagrant provision mirage-decoy`, verify, then harden again
+(`vagrant provision mirage-decoy --provision-with harden`), `lab-isolate.ps1`, and take a new snapshot.
+
 General: run `scripts\lab_collect.ps1` and send the folder. Paths below are on the VM unless marked PS. Commands marked
 (from memory) are standard Wazuh/VirtualBox tooling that I did not verify against fetched pages.
 
