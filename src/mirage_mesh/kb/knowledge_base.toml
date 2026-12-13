@@ -50,7 +50,7 @@ techniques = ["T1110"]
 
 [decoy_account.session_opened]    # pam_unix "session opened" - confirmed (Fig. 2)
 action_class = "auth_success"
-native = "pam.session_opened"
+native = "pam.session_open"
 severity = "critical"
 stage = "credential_access"
 techniques = ["T1078"]

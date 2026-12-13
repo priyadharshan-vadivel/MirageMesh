@@ -49,7 +49,7 @@ class AuthLogAdapter(Adapter):
         if proc == "sshd" and (f := _FAILED.match(msg)):
             found = ("sshd.failed_password", f)
         elif (s := _SESSION.match(msg)) and proc != "CRON":
-            found = ("pam.session_opened", s)
+            found = ("pam.session_open", s)
         elif proc == "sudo" and (d := _SUDO.match(msg)):
             found = ("sudo.command", d)
         if found is None or found[1]["user"] != self.account:  # whole-name equality

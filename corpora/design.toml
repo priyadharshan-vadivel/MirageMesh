@@ -1,0 +1,30 @@
+# Corpus design (PLAN section 9, 12 / paper Sec. VII-A). Action names appear ONLY here (data) and
+# in kb/knowledge_base.toml; the generators and harness read them from here.
+seed = 20261213
+sessions = 12
+
+# Attack corpus: 171 observations; one observation = exactly one expected event.
+# Chosen to satisfy the paper's totals: layers 65/65/27/14, severities 26 medium/66 high/79 critical.
+[attack.counts]
+ssh_connect = 17
+ssh_login_failed = 20
+ssh_login_success = 6
+ssh_command = 16
+ssh_file_download = 6
+auth_failure = 20
+session_opened = 37
+sudo_invocation = 8
+admin_page_view = 9
+login_attempt = 18
+file_read = 14
+
+# Benign corpus: 1,050 observations = 7 categories x 150 (open question Q6: the paper publishes
+# only the 150 lookalikes; the split of the other 900 across the six categories is OUR choice).
+[benign.counts]
+key_login = 150
+sudo_admin = 150
+failed_other = 150
+cron = 150
+audit_other_key = 150
+http_other = 150
+lookalike = 150

@@ -10,7 +10,7 @@ PROVISIONAL (open question Q1).
 | fake_ssh | ssh_command | cowrie.command.input | command_exec | critical | discovery | T1059 |
 | fake_ssh | ssh_file_download | cowrie.session.file_download | command_exec | critical | delivery | T1105 |
 | decoy_account | auth_failure | sshd.failed_password | credential_submission | high | credential_access | T1110 |
-| decoy_account | session_opened | pam.session_opened | auth_success | critical | credential_access | T1078 |
+| decoy_account | session_opened | pam.session_open | auth_success | critical | credential_access | T1078 |
 | decoy_account | sudo_invocation | sudo.command | credential_submission | high | privilege_escalation | T1548 |
 | fake_login | admin_page_view | GET /admin | presence | medium | reconnaissance | T1595 |
 | fake_login | login_attempt | POST /admin | credential_submission | high | exploitation | T1110 |
