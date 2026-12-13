@@ -1,0 +1,4 @@
+2026-12-13T19:00:00.123456+05:30 decoyhost sshd[123]: Failed password for backup-admin from 192.168.60.1 port 50001 ssh2
+2026-12-13T19:00:01.223456+05:30 decoyhost sshd[124]: pam_unix(sshd:session): session opened for user backup-admin(uid=1002) by (uid=0)
+2026-12-13T19:00:02.323456+05:30 decoyhost sudo:  backup-admin : user NOT in sudoers ; TTY=pts/0 ; PWD=/home/backup-admin ; USER=root ; COMMAND=/usr/bin/id
+2026-12-13T19:00:03.423456+05:30 decoyhost sshd[125]: Failed password for backup-admin2 from 192.168.60.1 port 50002 ssh2

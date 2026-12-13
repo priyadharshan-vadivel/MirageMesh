@@ -1,0 +1,4 @@
+2026-12-13T19:10:00.000000+00:00 decoyhost sshd[200]: pam_unix(sshd:session): session opened for user backup-admin(uid=1002) by (uid=0)
+2026-12-13T19:10:01.000000+00:00 decoyhost sshd[201]: pam_unix(sshd:session): session opened for user backup-admin2(uid=1003) by (uid=0)
+2026-12-13T19:10:02.000000+00:00 decoyhost sshd[202]: pam_unix(sshd:session): session opened for user backup-administrator(uid=1004) by (uid=0)
+2026-12-13T19:10:03.000000+00:00 decoyhost sshd[200]: pam_unix(sshd:session): session closed for user backup-admin

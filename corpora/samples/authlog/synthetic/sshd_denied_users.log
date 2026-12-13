@@ -1,0 +1,12 @@
+2026-12-13T19:30:00.000000+00:00 decoyhost sshd[400]: User backup-adm from 192.168.60.1 not allowed because not listed in AllowUsers
+2026-12-13T19:30:01.000000+00:00 decoyhost sshd[400]: Invalid user backup-adm from 192.168.60.1 port 50010
+2026-12-13T19:30:02.000000+00:00 decoyhost sshd[400]: Failed password for invalid user backup-adm from 192.168.60.1 port 50010 ssh2
+2026-12-13T19:30:03.000000+00:00 decoyhost sshd[400]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.60.1  user=backup-adm
+2026-12-13T19:30:04.000000+00:00 decoyhost sshd[401]: User backup-admin2 from 192.168.60.1 not allowed because not listed in AllowUsers
+2026-12-13T19:30:05.000000+00:00 decoyhost sshd[401]: Failed password for invalid user backup-admin2 from 192.168.60.1 port 50011 ssh2
+2026-12-13T19:30:06.000000+00:00 decoyhost sshd[402]: Invalid user backup-administrator from 192.168.60.1 port 50012
+2026-12-13T19:30:07.000000+00:00 decoyhost sshd[402]: Connection closed by invalid user backup-administrator 192.168.60.1 port 50012 [preauth]
+2026-12-13T19:30:08.000000+00:00 decoyhost sshd[403]: Invalid user backup-admin from 192.168.60.1 port 50013
+2026-12-13T19:30:09.000000+00:00 decoyhost sshd[404]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.60.1  user=backup-admin
+2026-12-13T19:30:10.000000+00:00 decoyhost sshd[404]: Failed password for backup-admin from 192.168.60.1 port 50014 ssh2
+2026-12-13T19:30:11.000000+00:00 decoyhost sshd[404]: Connection closed by authenticating user backup-admin 192.168.60.1 port 50014 [preauth]

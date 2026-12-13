@@ -2,10 +2,12 @@
    Usage (from the checkout root, PowerShell):
      powershell -File scripts\lab_collect.ps1 -Stage pre     # BEFORE hardening: verify-decoy + agent_control
      powershell -File scripts\lab_collect.ps1 -Stage post    # AFTER hardening: everything else
+   -Stage post also writes the last -Lines (default 5000) lines of the raw auth.log, audit.log and cowrie.json into
+   corpora\samples\<source>\captured\ (redacted; review before committing).
    Both stages write into the same folder (-Out, default C:\lab\collect). Every text file passes through Redact():
    private-key blocks, password/secret/token assignments, the lab-only passwords and the honeytoken secret are replaced
    by <redacted>. Private key FILES are never copied. Still skim the folder before sharing it. #>
-param([ValidateSet('pre', 'post')][string]$Stage = 'post', [string]$Out = 'C:\lab\collect')
+param([ValidateSet('pre', 'post')][string]$Stage = 'post', [string]$Out = 'C:\lab\collect', [int]$Lines = 5000)
 $ErrorActionPreference = 'Continue'
 $lab = Join-Path (Resolve-Path "$PSScriptRoot\..") 'deploy\lab\windows'
 $root = Resolve-Path "$PSScriptRoot\.."
@@ -13,8 +15,10 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 
 function Redact([string]$Text) {
     $t = $Text -replace '(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----', '<redacted private key>'
+    $t = $t -replace '(?i)"(pass(word|wd)?|secret|token|api[_-]?key)"\s*:\s*"[^"]*"', '"$1": "<redacted>"'
+    $t = $t -replace '(?i)(login attempt \[[^/\]]*/)[^\]]*\]', '$1<redacted>]'
     $t = $t -replace '(?i)Bearer\s+\S+', 'Bearer <redacted>'
-    $t = $t -replace '(?i)((pass(word|wd)?|secret|token|api[_-]?key|aws_secret_access_key|authorization)["'' ]*[:=]\s*)(\S+)', '$1<redacted>'
+    $t = $t -replace '(?i)((pass(word|wd)?|secret|token|api[_-]?key|aws_secret_access_key|authorization)["'' ]*[:=]\s*)(?!"|<redacted>)(\S+)', '$1<redacted>'
     foreach ($s in 'Mirage-Lab-Not-A-Secret-1', 'lab-decoy-root-pw', 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY') { $t = $t.Replace($s, '<redacted>') }
     $t
 }
@@ -22,6 +26,13 @@ function Save([string]$Name, $Content) {
     $text = if ($Content -is [array]) { $Content -join "`n" } else { [string]$Content }
     [IO.File]::WriteAllText((Join-Path $Out $Name), (Redact $text) + "`n", (New-Object Text.UTF8Encoding $false))
     Write-Host "wrote $Name"
+}
+function SaveCaptured([string]$Source, [string]$Name, $Content) {   # real lab output -> corpora/samples/<source>/captured/
+    $dir = Join-Path $root "corpora\samples\$Source\captured"
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    $text = if ($Content -is [array]) { $Content -join "`n" } else { [string]$Content }
+    [IO.File]::WriteAllText((Join-Path $dir $Name), (Redact $text) + "`n", (New-Object Text.UTF8Encoding $false))
+    Write-Host "wrote corpora\samples\$Source\captured\$Name"
 }
 function Ssh([string]$Role, [string]$Cmd, [switch]$Pre) {
     if ($Pre) { & "$lab\lab-ssh.ps1" $Role -Pre $Cmd 2>&1 } else { & "$lab\lab-ssh.ps1" $Role $Cmd 2>&1 }
@@ -43,6 +54,10 @@ if (-not $names) { Write-Warning 'no captured active-response message on the dec
 foreach ($n in @($names) | Where-Object { $_ -match '^[0-9]+\.json$' }) {   # name pattern checked: it goes into a remote command
     Save "ar-message-$n" (Ssh decoy "cat /var/log/mirage-mesh/ar-capture/$n")
 }
+# raw native logs from the live run -> captured samples (redacted; adapter tests run on them when present)
+SaveCaptured 'authlog' 'auth.log'    (Ssh decoy "sudo tail -n $Lines /var/log/auth.log")
+SaveCaptured 'auditd'  'audit.log'   (Ssh decoy "sudo tail -n $Lines /var/log/audit/audit.log")
+SaveCaptured 'cowrie'  'cowrie.json' (Ssh decoy "sudo tail -n $Lines /opt/cowrie-run/var/log/cowrie/cowrie.json")
 Save 'decoy-active-responses.log.txt' (Ssh decoy 'sudo tail -n 60 /var/ossec/logs/active-responses.log')
 Save 'decoy-agent-ossec.log.txt'      (Ssh decoy 'sudo tail -n 60 /var/ossec/logs/ossec.log')
 Save 'decoy-orchestration.log.txt'    (Ssh decoy 'sudo tail -n 60 /var/log/mirage-mesh/orchestration.log')
