@@ -1,19 +1,21 @@
 """Stand-ins for the Wazuh daemons that the harness replaces (as in the paper's harness).
 
-Builds the alert JSON Wazuh would hand to active response, and the AR stdin message. The shape
+Builds the alert JSON Wazuh would hand to active response (from the fields DECODED from the log
+line, as Wazuh's decoder would), and the AR stdin message. The shape
 follows PLAN 11.6 and is CONFIRMED only in T14 against a real Wazuh (docs/known_differences.md #4).
 """
 
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
+from typing import Any
 
 from mirage_mesh.evaluation.rule_eval import Match
-from mirage_mesh.schema.event import DecoyAlertEvent
 
 
 def make_alert(
-    event: DecoyAlertEvent, match: Match, location: str = "/var/log/mirage-mesh/x.jsonl"
+    fields: Mapping[str, Any], match: Match, location: str = "/var/log/mirage-mesh/x.jsonl"
 ) -> dict[str, object]:
     rule: dict[str, object] = {
         "id": str(match.rule_id), "level": match.level, "description": match.description,
@@ -22,9 +24,9 @@ def make_alert(
     if match.mitre:
         rule["mitre"] = {"id": list(match.mitre)}
     return {
-        "timestamp": event.timestamp, "rule": rule, "agent": {"id": "000", "name": "decoyhost"},
+        "timestamp": fields.get("timestamp"), "rule": rule, "agent": {"id": "000", "name": "decoyhost"},
         "manager": {"name": "wazuh-server"}, "location": location,
-        "data": {"mirage_mesh": event.to_fields()},
+        "data": {"mirage_mesh": dict(fields)},
     }
 
 
