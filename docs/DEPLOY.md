@@ -24,7 +24,7 @@ paper's metrics. The approved plan is `docs/PLAN.md`; working rules are in `CLAU
 
 | Part | What it is | Needs | Produces |
 |---|---|---|---|
-| **A. Code and reproduction harness** | The Python package, 266 tests, the evaluation harness (E1-E10), the fsync diagnostic and the report builder. Runs on any OS. No VMs, no root, nothing outside the repo folder (apart from installing `uv` and Python). | Git, `uv` | Test/lint results, `results/<timestamp>/` (measurements and a report), a rebuilt `docs/reproduction.md`-style report |
+| **A. Code and reproduction harness** | The Python package, 267 tests, the evaluation harness (E1-E10), the fsync diagnostic and the report builder. Runs on any OS. No VMs, no root, nothing outside the repo folder (apart from installing `uv` and Python). | Git, `uv` | Test/lint results, `results/<timestamp>/` (measurements and a report), a rebuilt `docs/reproduction.md`-style report |
 | **B. Live lab** | Two Ubuntu 24.04 VMs (Wazuh manager; decoy host with Cowrie, a decoy account, the fake admin, a honeytoken, auditd and a Wazuh agent) on an isolated host-only network, attacked from the Windows host. | Windows 11, VirtualBox, Vagrant, OpenSSH client (plus everything from Part A) | Wazuh contract-check results (`docs/data/lab_contract.json`), a captured real active-response message, an attack action log, captured real logs, and one evidence folder |
 
 Part B results are labelled **"VirtualBox on WSL2 hypervisor"** and are an extension: live lab timing (E9) is never
@@ -169,7 +169,7 @@ $ .venv/bin/python -m pytest -q
 ```
 All checks passed!
 Success: no issues found in 39 source files
-266 passed, 5 skipped
+267 passed, 5 skipped
 ```
 The 5 skips are by design: 2 active-response contract tests and 3 captured-log tests that wait for files produced by
 the live lab (Part B). On a machine without `bash` a few more tests may skip (the shell-syntax checks); there should be
@@ -259,7 +259,7 @@ probe in A6 shows it). For numbers comparable with the author's, run from a real
 E10 do not depend on it.
 
 **Tested status of Part A.** See the note at the top: bash A1-A7 and PowerShell A2-A7 were run as written on fresh
-clones, giving `All checks passed!`, `Success: no issues found in 39 source files`, `266 passed, 5 skipped` on both.
+clones, giving `All checks passed!`, `Success: no issues found in 39 source files`, `267 passed, 5 skipped` on both.
 
 ---
 
@@ -456,7 +456,7 @@ Part A (any machine):
 
 | File | Where | Success looks like |
 |---|---|---|
-| Lint / types / tests | terminal | `All checks passed!`, `Success: no issues found in 39 source files`, `266 passed, 5 skipped` |
+| Lint / types / tests | terminal | `All checks passed!`, `Success: no issues found in 39 source files`, `267 passed, 5 skipped` |
 | Run folder | `results/<timestamp>/` | contains `results.json`, `report.md`, `run0/`..., `bench/` |
 | Report | `results/<timestamp>/report.md` | Summary table: E1-E4 `Reproduced`, E5-E6 `Reproduced (corpus property)`, E7/E8 hardware-dependent, E10 `Not reproduced (code size...)` |
 | fsync probe | `results/fsync_probe.json` | three cases with mean/p95 in microseconds |
