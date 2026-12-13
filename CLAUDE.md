@@ -42,7 +42,7 @@ After T05: report to user. After confirmation do T06-T13, then stop and show the
 - [x] T09 data adapter
 - [x] T10 rules + evaluator + consistency
 - [x] T11 handler + pipeline
-- [ ] T12 corpora
+- [x] T12 corpora
 - [ ] T13 harness + report (STOP after, show report)
 - [ ] T14, T15 (blocked: Q2, Q8, Q12 undecided)
 
