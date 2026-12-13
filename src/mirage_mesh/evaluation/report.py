@@ -78,8 +78,65 @@ def _env_table(env: dict[str, Any], py: str) -> list[str]:
     ]
 
 
+def _summary(r: dict[str, Any], runs: list[dict[str, Any]], bench: dict[str, Any], lines: dict[str, Any],
+             mean_total: float, dem: float, probe: dict[str, Any] | None) -> list[str]:
+    n, b = r["attack_total"], r["benign"]
+    ok = {
+        "E1": r["rule_match_both"] == n, "E2": r["critical_escalated"] == r["critical_total"] and r["escalation_exact"] == n,
+        "E3": r["roundtrip_ok"] == n and r["notified"] == n, "E4": b["false_positives"] == 0,
+    }
+
+    def code(k: str) -> str:
+        return "Reproduced" if ok[k] else "NOT reproduced"
+
+    hw = "Not reproduced, attributed to hardware" if probe else "Not reproduced"
+    rates = [v["events_per_s"] for v in bench["emit_handle"]]
+    rows = [
+        ("E1", "Rule matching (base + layer rule)", "171/171", f"{r['rule_match_both']}/{n}", code("E1"), "synthetic inputs"),
+        ("E2", "Critical escalation (rule 100210)", "79/79", f"{r['critical_escalated']}/{r['critical_total']}", code("E2"), "synthetic inputs"),
+        ("E3", "Round trip + notification", "171/171", f"{r['roundtrip_ok']}/{n}, {r['notified']}/{n}", code("E3"), "event rebuilt from the log line read back"),
+        ("E4", "False positives", "0/1,050", f"{b['false_positives']}/{b['total']}", code("E4"), "incl. 150 lookalikes; our benign split (Q6)"),
+        ("E5", "Coverage 4 layers / 7 stages / 8 techniques", "4/7/8", f"{r['layers_covered']}/{r['stages_covered']}/{len(r['techniques_covered'])}", "Reproduced (corpus property)", "follows from how the corpus was built"),
+        ("E6", "ID / DEM", "0.732 / 0.946", f"{r['metrics']['ID']:.3f} / {dem:.3f}", "Reproduced (corpus property)", "ID is by construction; NL differs (0.005 vs 0.001) because latency differs (E7)"),
+        ("E7", "Chain latency mean / p95", "0.88 / 1.66 ms", f"{mean_total:.2f} / {_avg(runs, 'latency_ms', 'total', 'p95'):.2f} ms", hw, "emit (fsync) stage; see Latency verdict"),
+        ("E8", "Throughput, emit + handle", "2,610-2,693 /s", f"{min(rates):,.0f}-{max(rates):,.0f} /s", hw, "emit (fsync) stage; see Latency verdict"),
+        ("E10", "Shared-tier / adapter source lines", "406 / ~89", f"{lines['shared']} / {lines['adapter_mean']:.0f}", "Not reproduced (code size; NOT a hardware effect)", "our implementation differs in size; counting method is ours"),
+    ]
+    out = ["## Summary", "",
+           "| Exp. | Claim | Paper | Ours | Status | Note |", "| --- | --- | --- | --- | --- | --- |"]
+    out += [f"| {' | '.join(row)} |" for row in rows]
+    out += ["", "E9 (live Wazuh end-to-end latency) is not measured: T14/T15 are not started.", "",
+            "**Q1 caveat.** The knowledge base is provisional. Three action mappings are inferred (marked in "
+            "PLAN 5.1) and all native triggers (Cowrie eventids, auth.log / auditd patterns, HTTP routes) "
+            "are our inference; the paper does not publish its action vocabulary. All inputs are synthetic and written by the "
+            "same author as the adapters, so E1-E4 are internal-consistency results.", ""]
+    return out
+
+
+def _latency_verdict(r: dict[str, Any], runs: list[dict[str, Any]], probe: dict[str, Any]) -> list[str]:
+    emit = _avg(runs, "latency_ms", "stages", "emit", "mean")
+    total = _avg(runs, "latency_ms", "total", "mean")
+    others_ms = total - emit
+    a, b, c = probe["a_repo_dir_fsync"], probe["b_tmpfs_fsync"], probe["c_repo_dir_no_fsync"]
+    return ["## Latency verdict", "",
+            "**E7/E8 are not reproduced on this hardware.** The gap is concentrated in the emit stage and matches the measured "
+            f"fsync cost: the emit stage costs {emit:.2f} ms here (paper: 0.06 ms) and the fsync probe measures "
+            f"{a['mean_us'] / 1000:.2f} ms mean / {a['p95_us'] / 1000:.2f} ms p95 per open-append-fsync-close on {a['fs']} "
+            f"(tmpfs: {b['mean_us'] / 1000:.3f} ms; same directory with fsync skipped: {c['mean_us'] / 1000:.3f} ms). "
+            f"The other four stages total {others_ms:.2f} ms against the paper's 0.82 ms. The paper's 0.06 ms emit figure implies a "
+            f"durable fsync of at most about 50 µs (it also covers validation, serialisation and the write; the open-append-close "
+            f"alone costs {c['mean_us']:.0f} µs here), which depends on the storage; the paper does not report its hardware. We did not tune or change the emitter: its fsync is part of the paper's "
+            "method (Sec. VII-B).", "",
+            "Probe table (`scripts/fsync_probe.py`, 2,000 appends of a 300-byte line each; mean / median / p95 in µs):", "",
+            "| Case | Filesystem | Mean | Median | p95 |", "| --- | --- | --- | --- | --- |"]        + [f"| {k} | {v['fs']} | {v['mean_us']:.1f} | {v['median_us']:.1f} | {v['p95_us']:.1f} |" for k, v in probe.items()] + [
+            "", "Note: `Emitter.append` opens and closes the log file on every event (the probe does the same). The paper does not "
+            "specify this, so it is not counted as a deviation; keeping the file open would change the cost of everything but the "
+            "fsync itself.", ""]
+
+
 def build_report(runs: list[dict[str, Any]], bench: dict[str, Any], env: dict[str, Any], tests: dict[str, Any],
-                 lines: dict[str, Any], others: list[dict[str, Any]] | None = None) -> str:
+                 lines: dict[str, Any], others: list[dict[str, Any]] | None = None,
+                 probe: dict[str, Any] | None = None) -> str:
     r = runs[0]
     n, b, m = r["attack_total"], r["benign"], r["metrics"]
     py = env["python"]
@@ -97,11 +154,12 @@ def build_report(runs: list[dict[str, Any]], bench: dict[str, Any], env: dict[st
         f"Generated by `scripts/run_eval.py` on CPython {py}. **Paper numbers are quoted from docs/PLAN.md and the reviewer's "
         "transcription of Table VII (the paper PDF is not in the repository); measured numbers are ours and are shown beside "
         "them, never instead.**", "",
+        ] + _summary(r, runs, bench, lines, mean_total, dem, probe) + (_latency_verdict(r, runs, probe) if probe else []) + [
         "## 1. Read this first", "",
         "* **Synthetic inputs.** Native samples and both corpora are generated by the same author as the adapters, from format "
         "documentation (not captured logs; replacement planned for T14). E1-E4 show the code is internally consistent and handles "
         "the adversarial cases we thought of; they are not evidence about real Cowrie/auditd/auth.log output.",
-        "* **Knowledge base is provisional (Q1).** 11 actions from PLAN 5.1; 6 are 'inferred'.",
+        "* **Knowledge base is provisional (Q1).** 11 actions from PLAN 5.1; 3 action mappings are 'inferred' (marked in PLAN 5.1) and ALL native triggers are our inference.",
         "* **Wazuh is not running.** Rules are evaluated by our Python evaluator; Wazuh's daemons are stand-ins, as in the paper's "
         "harness. Real Wazuh behaviour (deepest-rule-only alerts, field typing, AR message shape) is unverified: see "
         "docs/known_differences.md.",

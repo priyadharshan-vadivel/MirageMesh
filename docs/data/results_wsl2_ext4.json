@@ -1,0 +1,460 @@
+{
+ "env": {
+  "python": "3.14.4",
+  "implementation": "CPython",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "machine": "x86_64",
+  "cpu_count": 12,
+  "pytest": "9.2.0",
+  "flask": "3.1.3",
+  "executable": "/home/priyan/mirage-mesh/.venv/bin/python",
+  "work_dir": "/home/priyan/mirage-mesh/results/20261213-084600",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "os": "Ubuntu 26.04 LTS",
+  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "ram_gb": 7.4,
+  "wsl2": true,
+  "filesystem": "ext4 (mounted at /)"
+ },
+ "mean_ms": 5.0798946237816756,
+ "p95_ms": 6.784633666666667,
+ "bench": {
+  "emit_handle": [
+   {
+    "events": 2000,
+    "events_per_s": 224.74839816315915,
+    "mean_ms_per_event": 4.449419921
+   },
+   {
+    "events": 2000,
+    "events_per_s": 220.05199143755866,
+    "mean_ms_per_event": 4.544380596000002
+   },
+   {
+    "events": 10000,
+    "events_per_s": 228.43329185315216,
+    "mean_ms_per_event": 4.377645622000001
+   }
+  ],
+  "full_chain": {
+   "events": 2000,
+   "events_per_s": 192.81420655166443
+  }
+ },
+ "runs": [
+  {
+   "attack_total": 171,
+   "events_produced": 171,
+   "adapter_fidelity": 171,
+   "log_fidelity": 171,
+   "rule_base_match": 171,
+   "rule_layer_match": 171,
+   "rule_match_both": 171,
+   "critical_total": 79,
+   "critical_escalated": 79,
+   "escalation_exact": 171,
+   "roundtrip_ok": 171,
+   "notified": 171,
+   "failed_ids": [],
+   "layers_covered": 4,
+   "stages_covered": 7,
+   "techniques_covered": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110",
+    "T1548",
+    "T1552",
+    "T1595"
+   ],
+   "benign": {
+    "total": 1050,
+    "false_positives": 0,
+    "fp_ids": [],
+    "bytes_written": 0,
+    "rule_matches_on_written": 0,
+    "by_category": {
+     "key_login": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "sudo_admin": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "failed_other": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "cron": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "audit_other_key": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "http_other": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "lookalike": {
+      "total": 150,
+      "false_positives": 0
+     }
+    }
+   },
+   "fp_upper_bound_rule_of_three": 0.002857142857142857,
+   "metrics": {
+    "LC": 1.0,
+    "KC": 1.0,
+    "ID": 0.731578947368421,
+    "NL": 0.005439301251461988,
+    "FPR": 0.0,
+    "DEM": 0.9452279292233918,
+    "NL_with_readback": 0.005741192222222222,
+    "DEM_with_readback": 0.9451675510292397
+   },
+   "latency_ms": {
+    "total": {
+     "mean": 5.439301251461988,
+     "median": 4.936614,
+     "p95": 7.965791,
+     "max": 23.193546
+    },
+    "total_with_readback": {
+     "mean": 5.741192222222223,
+     "median": 5.211804,
+     "p95": 8.406239,
+     "max": 23.607485
+    },
+    "stages": {
+     "adapter": {
+      "mean": 0.399267567251462,
+      "median": 0.095432,
+      "p95": 1.461241,
+      "max": 18.452789
+     },
+     "emit": {
+      "mean": 4.424534222222222,
+      "median": 4.080976,
+      "p95": 6.29315,
+      "max": 15.867074
+     },
+     "rules": {
+      "mean": 0.1430060701754386,
+      "median": 0.125729,
+      "p95": 0.239656,
+      "max": 0.597549
+     },
+     "ar_parse": {
+      "mean": 0.1004252807017544,
+      "median": 0.087156,
+      "p95": 0.193849,
+      "max": 0.3989
+     },
+     "pipeline": {
+      "mean": 0.3720681111111111,
+      "median": 0.349074,
+      "p95": 0.584702,
+      "max": 1.020722
+     },
+     "collect": {
+      "mean": 0.23858384795321635,
+      "median": 0.206322,
+      "p95": 0.401163,
+      "max": 1.057733
+     },
+     "ar_message": {
+      "mean": 0.06330712280701754,
+      "median": 0.057159,
+      "p95": 0.09482,
+      "max": 0.201273
+     }
+    }
+   }
+  },
+  {
+   "attack_total": 171,
+   "events_produced": 171,
+   "adapter_fidelity": 171,
+   "log_fidelity": 171,
+   "rule_base_match": 171,
+   "rule_layer_match": 171,
+   "rule_match_both": 171,
+   "critical_total": 79,
+   "critical_escalated": 79,
+   "escalation_exact": 171,
+   "roundtrip_ok": 171,
+   "notified": 171,
+   "failed_ids": [],
+   "layers_covered": 4,
+   "stages_covered": 7,
+   "techniques_covered": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110",
+    "T1548",
+    "T1552",
+    "T1595"
+   ],
+   "benign": {
+    "total": 1050,
+    "false_positives": 0,
+    "fp_ids": [],
+    "bytes_written": 0,
+    "rule_matches_on_written": 0,
+    "by_category": {
+     "key_login": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "sudo_admin": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "failed_other": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "cron": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "audit_other_key": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "http_other": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "lookalike": {
+      "total": 150,
+      "false_positives": 0
+     }
+    }
+   },
+   "fp_upper_bound_rule_of_three": 0.002857142857142857,
+   "metrics": {
+    "LC": 1.0,
+    "KC": 1.0,
+    "ID": 0.731578947368421,
+    "NL": 0.004846548099415204,
+    "FPR": 0.0,
+    "DEM": 0.9453464798538012,
+    "NL_with_readback": 0.005101962678362573,
+    "DEM_with_readback": 0.9452953969380118
+   },
+   "latency_ms": {
+    "total": {
+     "mean": 4.846548099415204,
+     "median": 4.683628,
+     "p95": 6.14063,
+     "max": 7.672526
+    },
+    "total_with_readback": {
+     "mean": 5.101962678362573,
+     "median": 4.950159,
+     "p95": 6.357151,
+     "max": 7.99482
+    },
+    "stages": {
+     "adapter": {
+      "mean": 0.26363402339181286,
+      "median": 0.087297,
+      "p95": 1.197148,
+      "max": 2.649522
+     },
+     "emit": {
+      "mean": 4.04418269005848,
+      "median": 4.0146,
+      "p95": 4.54536,
+      "max": 6.364882
+     },
+     "rules": {
+      "mean": 0.12577861988304095,
+      "median": 0.115459,
+      "p95": 0.200521,
+      "max": 0.288089
+     },
+     "ar_parse": {
+      "mean": 0.08546188304093567,
+      "median": 0.074221,
+      "p95": 0.140347,
+      "max": 0.384572
+     },
+     "pipeline": {
+      "mean": 0.32749088304093565,
+      "median": 0.299219,
+      "p95": 0.504961,
+      "max": 0.78026
+     },
+     "collect": {
+      "mean": 0.19684380701754386,
+      "median": 0.180894,
+      "p95": 0.301604,
+      "max": 0.469313
+     },
+     "ar_message": {
+      "mean": 0.05857077192982456,
+      "median": 0.051358,
+      "p95": 0.093749,
+      "max": 0.198403
+     }
+    }
+   }
+  },
+  {
+   "attack_total": 171,
+   "events_produced": 171,
+   "adapter_fidelity": 171,
+   "log_fidelity": 171,
+   "rule_base_match": 171,
+   "rule_layer_match": 171,
+   "rule_match_both": 171,
+   "critical_total": 79,
+   "critical_escalated": 79,
+   "escalation_exact": 171,
+   "roundtrip_ok": 171,
+   "notified": 171,
+   "failed_ids": [],
+   "layers_covered": 4,
+   "stages_covered": 7,
+   "techniques_covered": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110",
+    "T1548",
+    "T1552",
+    "T1595"
+   ],
+   "benign": {
+    "total": 1050,
+    "false_positives": 0,
+    "fp_ids": [],
+    "bytes_written": 0,
+    "rule_matches_on_written": 0,
+    "by_category": {
+     "key_login": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "sudo_admin": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "failed_other": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "cron": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "audit_other_key": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "http_other": {
+      "total": 150,
+      "false_positives": 0
+     },
+     "lookalike": {
+      "total": 150,
+      "false_positives": 0
+     }
+    }
+   },
+   "fp_upper_bound_rule_of_three": 0.002857142857142857,
+   "metrics": {
+    "LC": 1.0,
+    "KC": 1.0,
+    "ID": 0.731578947368421,
+    "NL": 0.004953834520467836,
+    "FPR": 0.0,
+    "DEM": 0.9453250225695906,
+    "NL_with_readback": 0.0051944820643274854,
+    "DEM_with_readback": 0.9452768930608186
+   },
+   "latency_ms": {
+    "total": {
+     "mean": 4.953834520467836,
+     "median": 4.740842,
+     "p95": 6.24748,
+     "max": 11.646009
+    },
+    "total_with_readback": {
+     "mean": 5.194482064327485,
+     "median": 5.011427,
+     "p95": 6.541077,
+     "max": 11.915221
+    },
+    "stages": {
+     "adapter": {
+      "mean": 0.2557786198830409,
+      "median": 0.080674,
+      "p95": 1.156531,
+      "max": 3.441749
+     },
+     "emit": {
+      "mean": 4.173557573099416,
+      "median": 4.091056,
+      "p95": 4.855319,
+      "max": 10.958901
+     },
+     "rules": {
+      "mean": 0.1198781754385965,
+      "median": 0.107915,
+      "p95": 0.215219,
+      "max": 0.303117
+     },
+     "ar_parse": {
+      "mean": 0.07924823391812866,
+      "median": 0.069022,
+      "p95": 0.12084,
+      "max": 0.280965
+     },
+     "pipeline": {
+      "mean": 0.32537191812865496,
+      "median": 0.293689,
+      "p95": 0.564825,
+      "max": 0.796556
+     },
+     "collect": {
+      "mean": 0.18689491812865497,
+      "median": 0.17351,
+      "p95": 0.316633,
+      "max": 0.46257
+     },
+     "ar_message": {
+      "mean": 0.05375262573099415,
+      "median": 0.04718,
+      "p95": 0.099479,
+      "max": 0.162038
+     }
+    }
+   }
+  }
+ ],
+ "tests": {
+  "passed": 225,
+  "failed": 0,
+  "python": "3.14.4"
+ },
+ "lines": {
+  "shared": 509,
+  "adapters": {
+   "network": 40,
+   "system": 62,
+   "data": 92,
+   "software": 74
+  },
+  "adapter_mean": 67.0
+ }
+}

@@ -47,4 +47,5 @@ After T05: report to user. After confirmation do T06-T13, then stop and show the
 - [ ] T14, T15 (blocked: Q2, Q8, Q12 undecided)
 
 ## Notes
+- T13b done: fsync diagnostic (scripts/fsync_probe.py, docs/data/). Canonical repo = WSL2 ~/mirage-mesh (ext4); the Windows folder is a mirror. Benchmarks must run on WSL ext4 (paper-matching: Ubuntu 26.04, kernel 6.6.87.2, CPython 3.14.4).
 - Python 3.12 used instead of paper's 3.14 (see docs/environment.md). Run tools via `.venv/Scripts/python -m ...`.
