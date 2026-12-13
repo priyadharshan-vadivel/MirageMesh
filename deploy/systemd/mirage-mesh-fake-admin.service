@@ -1,0 +1,19 @@
+# Software decoy under gunicorn, bound to the host-only IP only. No reverse proxy (X-Forwarded-For is ignored).
+[Unit]
+Description=Mirage Mesh fake admin (software decoy)
+After=network.target
+
+[Service]
+User=mirage
+Group=mirage
+SupplementaryGroups=adm
+Environment=MIRAGE_MESH_CONFIG=/etc/mirage-mesh/mirage_mesh.toml
+ExecStart=/opt/mirage-mesh/venv/bin/gunicorn --bind @DECOY_IP@:8080 --workers 2 --access-logfile - mirage_mesh.decoys.fake_admin.wsgi:app
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/mirage-mesh
+
+[Install]
+WantedBy=multi-user.target

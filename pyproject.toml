@@ -12,6 +12,7 @@ dependencies = []  # shared tier: standard library only
 
 [project.optional-dependencies]
 decoy = ["flask>=3.1,<4", "gunicorn"]          # software decoy only
+lab = ["paramiko"]                               # attacker side only (scripts/lab_attack.py, Windows host)
 dev = ["pytest>=9", "hypothesis", "ruff", "mypy", "jsonschema"]
 
 [tool.setuptools.packages.find]

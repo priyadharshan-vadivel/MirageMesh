@@ -1,0 +1,16 @@
+# Adapted from Cowrie's docs/systemd/etc/systemd/system/cowrie.service (v3.1.11): same twistd ExecStart,
+# paths changed to this lab's pip-install layout. Foreground, logs to the journal.
+[Unit]
+Description=Cowrie SSH honeypot (Mirage Mesh network decoy)
+After=network.target
+
+[Service]
+User=cowrie
+Group=cowrie
+WorkingDirectory=/opt/cowrie-run
+ExecStart=/opt/cowrie/venv/bin/twistd --umask 0022 --nodaemon --pidfile= -l - cowrie
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

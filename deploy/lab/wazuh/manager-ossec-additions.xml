@@ -1,0 +1,14 @@
+
+<!-- Mirage Mesh (T14): second <ossec_config> root appended to the manager's ossec.conf. -->
+<ossec_config>
+  <command>
+    <name>mirage_mesh_handler</name>
+    <executable>mirage_mesh_handler</executable>
+    <timeout_allowed>no</timeout_allowed>
+  </command>
+  <active-response>
+    <command>mirage_mesh_handler</command>
+    <location>local</location>  <!-- runs on the agent that produced the event (the decoy host) -->
+    <rules_group>mirage_mesh</rules_group>
+  </active-response>
+</ossec_config>

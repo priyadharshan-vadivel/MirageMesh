@@ -1,0 +1,3 @@
+# Cowrie userdb: username:unused:password, first match wins (verified from v3.1.11 userdb.example).
+# Only this lab-only value logs in; every other attempt fails. Obviously fake, not a secret.
+root:x:lab-decoy-root-pw

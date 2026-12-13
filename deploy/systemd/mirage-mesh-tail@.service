@@ -1,0 +1,19 @@
+# One tailer per native log: mirage-mesh-tail@network | @system | @data (FR-S2).
+[Unit]
+Description=Mirage Mesh adapter tailer (%i)
+After=local-fs.target auditd.service rsyslog.service cowrie.service
+
+[Service]
+User=mirage
+Group=mirage
+SupplementaryGroups=adm cowrie
+StateDirectory=mirage-mesh
+ExecStart=/opt/mirage-mesh/venv/bin/python -m mirage_mesh.adapters.run %i --config /etc/mirage-mesh/mirage_mesh.toml
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/mirage-mesh /var/lib/mirage-mesh
+
+[Install]
+WantedBy=multi-user.target

@@ -4,3 +4,8 @@ Everything under `*/synthetic/` is HAND-WRITTEN from format documentation (Cowri
 OpenSSH/PAM/sudo syslog lines, Linux audit records). It is NOT captured output.
 These files are to be REPLACED with logs captured from the lab hosts in T14. Addresses use the
 RFC 5737 documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24).
+
+`authlog/synthetic/ubuntu2404_forms.log` and `auditd/synthetic/enriched_ubuntu2404.log` (T14) are also
+hand-written, from the 24.04 line forms the lab will produce ("user NOT in sudoers", the `by user(uid=N)`
+PAM suffix, auditd `log_format = ENRICHED` fields after a 0x1d separator). They are checked by tests;
+captured logs from the lab (T15) replace them.

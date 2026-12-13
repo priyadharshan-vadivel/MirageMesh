@@ -21,3 +21,30 @@ Recorded per review instruction (T10). The rule design is NOT changed (no EXTENS
 6. **Auth-log whole-name matching** is stricter than the plan's `\b<account>\b`: it compares the
    captured user name for equality, so `backup-admin-2` and `dev-backup-admin` (which `\b` would
    match because `-` is a non-word character) are also rejected.
+
+## Lab (T14) additions
+
+7. **Ubuntu 24.04 instead of the paper's 26.04.** Wazuh's documented supported-OS list reaches 24.04
+   (26.04 was not listed in the pages read); the box is `bento/ubuntu-24.04` 202510.26.0. Both lab VMs.
+8. **Virtualisation.** VirtualBox on a WSL2/Windows hypervisor, not the paper's environment. Every lab timing
+   is labelled "VirtualBox on WSL2 hypervisor". E9 is an EXTENSION and is never compared with Table VII.
+9. **`ssh_file_download` cannot fire live in this lab.** Cowrie v3.1.11 `wget` refuses private (RFC 1918) and
+   other non-global destinations: `communication_allowed()` -> `resolve_allowed()` -> hard-coded `BLOCKED_IPS`
+   (10/8, 172.16/12, 192.168/16, ...), no config key permits them (verbatim from `src/cowrie/core/network.py`,
+   tag v3.1.11). With the lab isolated, the payload server on the host-only IP is unreachable for `wget`;
+   Cowrie then prints "unable to resolve host address" and logs no file-download event. `scripts/lab_attack.py`
+   still sends the command and records the outcome; T15 must count the 6 corpus observations of that action
+   as a live-lab gap, not as a detection failure. Patching Cowrie's block list was NOT done (third-party code).
+10. **System decoy is reached on the management port.** After hardening, real sshd listens only on
+    `<decoy ip>:2200` and port 22 is redirected to Cowrie. The decoy account `backup-admin` (password login,
+    no sudo) is therefore attacked on 2200, next to the key-only admin user. The whole network is host-only, so
+    "reachable only from the host-only admin interface" still holds; the decoy account shares that surface.
+11. **Handler runs on the agent.** `location local`: the handler and a lab wrapper
+    (`deploy/lab/ar/mirage_mesh_handler`) live on the decoy host. The wrapper hard-codes the venv python and the
+    config path because execd's environment is not documented in the pages read, and the console notifier is
+    off (`notify.backends = ["file"]`) because the handler's stdout is execd's pipe.
+12. **Honeytoken mode 0644** so the unprivileged decoy account can read it (reading it is the signal). The
+    corpus synthetic audit sample shows 0600; real audit records come from the lab in T15.
+13. **Unverified until the first lab run** (see docs/lab_setup.md "Facts and their status"): the logtest request
+    JSON layout, whether execd passes environment variables, rule-group partial matching for `rules_group`,
+    and a second `<ossec_config>` root in ossec.conf.

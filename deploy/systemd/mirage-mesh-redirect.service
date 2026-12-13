@@ -1,0 +1,13 @@
+# Cowrie "listens on 22" by redirecting port 22 on the decoy's host-only IP to 2222 (Q2). Idempotent.
+[Unit]
+Description=Redirect decoy port 22 to Cowrie (2222)
+After=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'iptables -t nat -C PREROUTING -d @DECOY_IP@ -p tcp --dport 22 -j REDIRECT --to-ports 2222 || iptables -t nat -A PREROUTING -d @DECOY_IP@ -p tcp --dport 22 -j REDIRECT --to-ports 2222'
+ExecStop=/bin/sh -c 'iptables -t nat -D PREROUTING -d @DECOY_IP@ -p tcp --dport 22 -j REDIRECT --to-ports 2222 || true'
+
+[Install]
+WantedBy=multi-user.target
