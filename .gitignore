@@ -8,3 +8,4 @@ __pycache__/
 results/*
 !results/.gitkeep
 .pytest_tmp/
+.venv314/

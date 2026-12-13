@@ -136,8 +136,22 @@ class RuleSet:
 
     def deepest(self, event: object) -> Match | None:
         """What live Wazuh would alert on: the deepest matching rule (EXTENSION: our model of R7)."""
-        ms = self.matches(event)
-        return max(ms, key=lambda m: (m.depth, m.level, m.rule_id), default=None)
+        return self.pick_deepest(self.matches(event))
+
+    @staticmethod
+    def pick_deepest(matches: list[Match]) -> Match | None:
+        return max(matches, key=lambda m: (m.depth, m.level, m.rule_id), default=None)
+
+
+def layer_rule_ids(rules: list[Rule]) -> dict[str, int]:
+    """Layer -> id of the rule that tests ``^<layer>$`` on the layer field."""
+    out: dict[str, int] = {}
+    for r in rules:
+        for name, pat in r.fields:
+            m = re.fullmatch(r"\^(\w+)\$", pat)
+            if name == LAYER_FIELD and m and m[1] in LAYER_TO_TYPE:
+                out[m[1]] = r.id
+    return out
 
 
 def layer_technique_sets(rules: list[Rule]) -> dict[str, frozenset[str]]:
