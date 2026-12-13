@@ -1,60 +1,66 @@
-"""Throughput benchmarks (FR-A5). The plan does not define the paper's three runs (2,000 / 2,000 /
-10,000 events), so the definitions below are OURS and must not be read as the paper's:
+"""Throughput benchmarks (FR-A5), per the paper's definition: emit + handle stages only.
 
-* ``adapter_emit``   2,000 events: native observation -> adapter -> emitter (fsync).
-* ``rules_pipeline`` 2,000 events: decoded log line -> rules -> AR message -> AlertPipeline (no I/O but the
-                     pipeline's own log/notifier writes).
-* ``full_chain``    10,000 events: the complete harness chain.
-Sequential, single process, unbatched; observations are cycled from the attack corpus.
+Paper (Sec. VII-B, Table VI): 2,610-2,693 events/s over runs of 2,000 / 2,000 / 10,000 events (0.38 ms mean).
+``emit_handle`` runs measure ``Emitter.append`` (validate, serialise, fsync) plus ``AlertPipeline.handle``
+(parse, validate, format, log, notify) on events/messages prepared outside the timed region.
+Sequential, single process, unbatched.
+
+EXTENSION (not in paper): ``full_chain`` runs the whole harness chain, including the adapter, the rule
+evaluator and our two SIEM stand-ins (file read-back, AR-message construction).
 """
 
 from __future__ import annotations
 
-import json
 import time
 from pathlib import Path
 from typing import Any
 
+from mirage_mesh.emitter import Emitter
+from mirage_mesh.evaluation.drive import ChainDriver
 from mirage_mesh.evaluation.harness import Harness
+from mirage_mesh.evaluation.rule_eval import RuleSet
 from mirage_mesh.evaluation.wazuh_standin import make_alert, make_ar_message
+from mirage_mesh.pipeline.log import OrchestrationLog
+from mirage_mesh.pipeline.notifiers.file import FileNotifier
+from mirage_mesh.pipeline.pipeline import AlertPipeline
+from mirage_mesh.schema.event import DecoyAlertEvent
+
+PAPER_RUNS = (2000, 2000, 10000)
+FULL_CHAIN_EVENTS = 2000
 
 
-def _cycle(attack: list[dict[str, Any]], n: int) -> list[dict[str, Any]]:
-    return [attack[i % len(attack)] for i in range(n)]
-
-
-def run_bench(attack: list[dict[str, Any]], work_dir: Path, n_small: int = 2000, n_full: int = 10000) -> dict[str, Any]:
-    work_dir = Path(work_dir)
-    out: dict[str, Any] = {}
-    Harness(work_dir / "warm").warmup(attack)
-
-    h = Harness(work_dir / "t1")
-    obs = _cycle(attack, n_small)
-    t = time.perf_counter()
-    for o in obs:
-        for ev in h.driver.inject(o["layer"], o["raw"]):
-            h.emitter.append(ev)
-    out["adapter_emit"] = {"events": n_small, "events_per_s": n_small / (time.perf_counter() - t)}
-
-    h = Harness(work_dir / "t2")
-    prepared = []
-    for o in attack:  # pre-build decoded lines outside the timed region
-        (ev,) = h.driver.inject(o["layer"], o["raw"])
-        doc = json.loads(json.dumps(ev.to_envelope()))
-        prepared.append((doc["mirage_mesh"], h.rules.pick_deepest(h.rules.matches(doc))))
-    t = time.perf_counter()
-    for i in range(n_small):
-        fields, _ = prepared[i % len(prepared)]
-        doc = {"mirage_mesh": fields}
-        m = h.rules.pick_deepest(h.rules.matches(doc))
+def _prepare(attack: list[dict[str, Any]]) -> list[tuple[DecoyAlertEvent, str]]:
+    """(event, AR message) for every attack observation, built outside any timed region."""
+    driver, rules = ChainDriver(None), RuleSet.load()
+    out = []
+    for o in attack:
+        (ev,) = driver.inject(o["layer"], o["raw"])
+        m = rules.pick_deepest(rules.matches(ev.to_envelope()))
         assert m is not None
-        h.pipeline.handle(make_ar_message(make_alert(fields, m)))
-    out["rules_pipeline"] = {"events": n_small, "events_per_s": n_small / (time.perf_counter() - t)}
+        out.append((ev, make_ar_message(make_alert(ev.to_fields(), m))))
+    return out
 
-    h = Harness(work_dir / "t3")
-    obs = _cycle(attack, n_full)
+
+def run_bench(attack: list[dict[str, Any]], work_dir: Path, runs: tuple[int, ...] = PAPER_RUNS) -> dict[str, Any]:
+    work_dir = Path(work_dir)
+    prepared = _prepare(attack)
+    out: dict[str, Any] = {"emit_handle": []}
+    for i, n in enumerate((25, *runs)):  # first (25) is an unreported warm-up
+        emitter = Emitter(work_dir / f"emit{i}" / "logs")
+        d = work_dir / f"emit{i}"
+        pipe = AlertPipeline([FileNotifier(d / "n.log")], OrchestrationLog(d / "o.log"))
+        t = time.perf_counter()
+        for k in range(n):
+            ev, msg = prepared[k % len(prepared)]
+            emitter.append(ev)
+            pipe.handle(msg)
+        rate = n / (time.perf_counter() - t)
+        if i:
+            out["emit_handle"].append({"events": n, "events_per_s": rate, "mean_ms_per_event": 1000 / rate})
+    h = Harness(work_dir / "full")
+    h.warmup(attack)
     t = time.perf_counter()
-    for o in obs:
-        h.run_attack(o)
-    out["full_chain"] = {"events": n_full, "events_per_s": n_full / (time.perf_counter() - t)}
+    for k in range(FULL_CHAIN_EVENTS):
+        h.run_attack(attack[k % len(attack)])
+    out["full_chain"] = {"events": FULL_CHAIN_EVENTS, "events_per_s": FULL_CHAIN_EVENTS / (time.perf_counter() - t)}
     return out

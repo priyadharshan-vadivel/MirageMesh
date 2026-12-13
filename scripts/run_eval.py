@@ -43,7 +43,7 @@ def main() -> None:
     lines = source_lines()
     lat = [x["latency_ms"]["total"] for x in runs]
     summary = {"env": env, "mean_ms": statistics.fmean(x["mean"] for x in lat), "p95_ms": statistics.fmean(x["p95"] for x in lat),
-               "bench": bench}
+               "bench": bench}  # lat = comparable totals (the paper's five stages)
     others = [json.loads(Path(p).read_text(encoding="utf-8")) for p in args.also]
     for r in runs:
         r.pop("latency_ns_total", None)

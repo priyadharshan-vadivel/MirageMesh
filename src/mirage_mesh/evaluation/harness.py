@@ -7,11 +7,13 @@ logcollector + JSON decoder), never from the in-memory event object. The alert/A
 those decoded fields, so E3 (round trip) compares the pipeline's rebuilt event with the adapter's
 original instead of an object with itself.
 
-Stage boundaries below are OUR definitions (the paper's five per-stage labels are not in the plan):
-adapter (parse+KB+validate; for software also HTTP routing), emit (serialise+append+fsync),
-collect (read back + decode), rules (Python rule evaluator), ar_message (alert + AR JSON stand-in),
-pipeline (AlertPipeline.handle: validate, format, log, notify). The handler is called in-process:
-no interpreter start-up per alert (paper's 0.88 ms excludes it too; risk R10).
+Stages follow the paper's Table VII (five comparable stages): adapter (parse+KB+validate; software layer
+through a full Flask test-client request), emit (validate+serialise+append+fsync), rules (Python rule
+evaluator), ar_parse (handler: ParseAlert+Validate, incl. KB check), pipeline (format, log, notify).
+The paper substituted Wazuh's daemons because log tailing and process spawn are properties of the SIEM, so two
+of our stand-ins are NOT part of the comparable total and are reported separately (EXTENSION, not in paper):
+collect (file read-back + decode, our logcollector stand-in) and ar_message (alert + AR JSON construction).
+The handler is called in-process: no interpreter start-up per alert (risk R10).
 """
 
 from __future__ import annotations
@@ -31,10 +33,11 @@ from mirage_mesh.evaluation.rule_eval import RuleSet, layer_rule_ids
 from mirage_mesh.evaluation.wazuh_standin import make_alert, make_ar_message
 from mirage_mesh.pipeline.log import OrchestrationLog
 from mirage_mesh.pipeline.notifiers.file import FileNotifier
-from mirage_mesh.pipeline.pipeline import AlertPipeline
+from mirage_mesh.pipeline.pipeline import AlertPipeline, Result
 from mirage_mesh.schema.event import DecoyAlertEvent
 
-STAGES = ("adapter", "emit", "collect", "rules", "ar_message", "pipeline")
+STAGES = ("adapter", "emit", "rules", "ar_parse", "pipeline")  # paper Table VII, comparable
+EXTENSION_STAGES = ("collect", "ar_message")  # stand-ins for SIEM internals; not in the paper
 CRITICAL_RULE = 100210
 BASE_RULE = 100200
 
@@ -52,7 +55,8 @@ class ObsResult:
     roundtrip_ok: bool = False
     notified: bool = False
     stage_ns: dict[str, int] = field(default_factory=dict)
-    total_ns: int = 0
+    total_ns: int = 0          # comparable total: the paper's five stages
+    extension_ns: int = 0      # collect + ar_message (EXTENSION)
 
 
 def percentile_nearest_rank(values: list[float], pct: float) -> float:
@@ -94,16 +98,17 @@ class Harness:
         if len(events) != 1:
             return r
         ev = r.event = events[0]
-        x = obs["expected"]
+        self.emitter.append(ev)
+        t2 = pc()
+        x = obs["expected"]  # untimed bookkeeping below
         got = (ev.decoy_type, ev.event_action, ev.severity, ev.kill_chain_stage, list(ev.mitre_techniques))
         r.adapter_ok = got == (x["decoy_type"], x["action"], x["severity"], x["stage"], x["techniques"])
-        self.emitter.append(ev)
         path = self.emitter.path_for(ev)
-        t2 = pc()
+        t2b = pc()
         decoded = self._collect(path)
-        t3 = pc()
         if decoded is None:
             return r
+        t3 = pc()
         matches = self.rules.matches(decoded)
         deepest = self.rules.pick_deepest(matches)
         t4 = pc()
@@ -114,15 +119,21 @@ class Harness:
         r.critical_ok = (CRITICAL_RULE in ids) == (x["severity"] == "critical")
         if deepest is None:
             return r
+        t4a = pc()
         message = make_ar_message(make_alert(decoded["mirage_mesh"], deepest, str(path)))
         t5 = pc()
-        res = self.pipeline.handle(message)
+        parsed = self.pipeline.parse_and_validate(message)
         t6 = pc()
+        if isinstance(parsed, Result):
+            return r
+        res = self.pipeline.deliver(parsed)
+        t7 = pc()
         r.roundtrip_ok = res.event == ev
         r.notified = res.notified
-        marks = [t0, t1, t2, t3, t4, t5, t6]
-        r.stage_ns = {s: marks[i + 1] - marks[i] for i, s in enumerate(STAGES)}
-        r.total_ns = t6 - t0
+        r.stage_ns = {"adapter": t1 - t0, "emit": t2 - t1, "rules": t4 - t3, "ar_parse": t6 - t5, "pipeline": t7 - t6}
+        r.stage_ns.update({"collect": t3 - t2b, "ar_message": t5 - t4a})
+        r.total_ns = sum(r.stage_ns[k] for k in STAGES)
+        r.extension_ns = sum(r.stage_ns[k] for k in EXTENSION_STAGES)
         return r
 
     def warmup(self, attack: list[dict[str, Any]], n: int = 25) -> None:
@@ -187,7 +198,8 @@ def run_harness(
     benign_res = run_benign(benign, work_dir)
     lc, kc = metrics.layer_coverage(events), metrics.kill_chain_coverage(events)
     id_ = metrics.interaction_depth(events)
-    nl = metrics.normalized_latency([r.total_ns / 1e9 for r in done], tau_s)
+    nl = metrics.normalized_latency([r.total_ns / 1e9 for r in done], tau_s)  # comparable total (paper's stages)
+    nl_ext = metrics.normalized_latency([(r.total_ns + r.extension_ns) / 1e9 for r in done], tau_s)
     fpr = metrics.false_positive_rate(benign_res["false_positives"], benign_res["total"])
     bound = metrics.rule_of_three_upper_bound(benign_res["total"]) if benign_res["false_positives"] == 0 else None
     return {
@@ -210,10 +222,12 @@ def run_harness(
         "benign": benign_res,
         "fp_upper_bound_rule_of_three": bound,
         "metrics": {"LC": lc, "KC": kc, "ID": id_, "NL": nl, "FPR": fpr,
-                    "DEM": metrics.dem(lc, kc, nl, id_, fpr, weights)},
+                    "DEM": metrics.dem(lc, kc, nl, id_, fpr, weights),
+                    "NL_with_readback": nl_ext, "DEM_with_readback": metrics.dem(lc, kc, nl_ext, id_, fpr, weights)},
         "latency_ms": {
             "total": _stats_ms([r.total_ns for r in done]),
-            "stages": {s: _stats_ms([r.stage_ns[s] for r in done]) for s in STAGES},
+            "total_with_readback": _stats_ms([r.total_ns + r.extension_ns for r in done]),
+            "stages": {s: _stats_ms([r.stage_ns[s] for r in done]) for s in (*STAGES, *EXTENSION_STAGES)},
         },
         "latency_ns_total": [r.total_ns for r in done],
     }

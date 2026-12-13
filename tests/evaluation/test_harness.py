@@ -43,8 +43,13 @@ def test_pinned_metrics(result: dict[str, Any]) -> None:
 
 
 def test_stage_timings_recorded(result: dict[str, Any]) -> None:
-    assert list(result["latency_ms"]["stages"]) == ["adapter", "emit", "collect", "rules", "ar_message", "pipeline"]
-    assert result["latency_ms"]["total"]["p95"] >= result["latency_ms"]["total"]["median"] > 0
+    stages = result["latency_ms"]["stages"]
+    assert list(stages)[:5] == ["adapter", "emit", "rules", "ar_parse", "pipeline"]  # paper Table VII
+    assert set(stages) - set(list(stages)[:5]) == {"collect", "ar_message"}  # EXTENSION stand-ins
+    lat = result["latency_ms"]
+    assert lat["total"]["p95"] >= lat["total"]["median"] > 0
+    assert lat["total_with_readback"]["mean"] > lat["total"]["mean"]  # extension stages excluded from comparable total
+    assert result["metrics"]["DEM_with_readback"] <= result["metrics"]["DEM"]
 
 
 def test_percentile_nearest_rank() -> None:
