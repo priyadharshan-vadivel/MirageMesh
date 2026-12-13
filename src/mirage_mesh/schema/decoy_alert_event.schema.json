@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DecoyAlertEvent",
+  "description": "Inner object of the mirage_mesh envelope. timestamp and schema_version are auto-filled when absent. The layer-to-type pairing is expressed with allOf; the per-decoy action set lives in the knowledge base (EXTENSION: the plan assumed the pairing could not be expressed here).",
+  "type": "object",
+  "required": ["decoy_id", "decoy_layer", "decoy_type", "event_action", "severity"],
+  "additionalProperties": false,
+  "properties": {
+    "decoy_id": {"type": "string", "minLength": 1},
+    "decoy_layer": {"enum": ["network", "system", "software", "data"]},
+    "decoy_type": {"enum": ["fake_ssh", "decoy_account", "fake_login", "honeytoken_file"]},
+    "event_action": {"type": "string", "minLength": 1},
+    "severity": {"enum": ["low", "medium", "high", "critical"]},
+    "kill_chain_stage": {"enum": ["reconnaissance", "delivery", "exploitation", "credential_access", "discovery", "privilege_escalation", "collection"]},
+    "mitre_techniques": {"type": "array", "items": {"type": "string", "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$"}},
+    "source_ip": {"type": "string"},
+    "source_port": {"type": "integer", "minimum": 0, "maximum": 65535},
+    "username": {"type": "string"},
+    "details": {"type": "object"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "schema_version": {"const": "1.0"}
+  },
+  "allOf": [
+    {"if": {"properties": {"decoy_layer": {"const": "network"}}}, "then": {"properties": {"decoy_type": {"const": "fake_ssh"}}}},
+    {"if": {"properties": {"decoy_layer": {"const": "system"}}}, "then": {"properties": {"decoy_type": {"const": "decoy_account"}}}},
+    {"if": {"properties": {"decoy_layer": {"const": "software"}}}, "then": {"properties": {"decoy_type": {"const": "fake_login"}}}},
+    {"if": {"properties": {"decoy_layer": {"const": "data"}}}, "then": {"properties": {"decoy_type": {"const": "honeytoken_file"}}}}
+  ]
+}

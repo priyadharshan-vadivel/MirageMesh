@@ -31,7 +31,7 @@ After T05: report to user. After confirmation do T06-T13, then stop and show the
 
 ## Task status
 - [x] T01 scaffold
-- [ ] T02 vocab + DecoyAlertEvent
+- [x] T02 vocab + DecoyAlertEvent
 - [ ] T03 knowledge base + loader
 - [ ] T04 emitter
 - [ ] T05 normalize() (Alg. 1)
