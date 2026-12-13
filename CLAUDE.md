@@ -43,7 +43,7 @@ After T05: report to user. After confirmation do T06-T13, then stop and show the
 - [x] T10 rules + evaluator + consistency
 - [x] T11 handler + pipeline
 - [x] T12 corpora
-- [ ] T13 harness + report (STOP after, show report)
+- [x] T13 harness + report (STOPPED: awaiting user review of docs/reproduction.md)
 - [ ] T14, T15 (blocked: Q2, Q8, Q12 undecided)
 
 ## Notes

@@ -118,7 +118,14 @@ def build_report(runs: list[dict[str, Any]], bench: dict[str, Any], env: dict[st
         mean = statistics.fmean(x["latency_ms"]["stages"][s]["mean"] for x in runs)
         p95 = statistics.fmean(x["latency_ms"]["stages"][s]["p95"] for x in runs)
         out.append(f"| {s} | {_ms(mean)} | {_ms(p95)} |")
-    out += [f"| **total** | **{_ms(statistics.fmean(means))}** | **{_ms(statistics.fmean(x['p95'] for x in lat))}** |", "",
+    collect = statistics.fmean(x["latency_ms"]["stages"]["collect"]["mean"] for x in runs)
+    out += [f"| **total** | **{_ms(statistics.fmean(means))}** | **{_ms(statistics.fmean(x['p95'] for x in lat))}** |",
+            f"| total minus collect (mean only) | {_ms(statistics.fmean(means) - collect)} | - |", "",
+            "**Host artifact in `collect`.** That stage is only our stand-in for Wazuh's logcollector (read back the line just "
+            "appended). A standalone probe on this machine shows the first read of a file right after a write costs ~tens of ms "
+            "while a repeat read costs ~0.3 ms, independent of this code; Defender real-time scanning (see section 2) is the "
+            "likely cause but was not isolated. The paper's chain has no such stage, so 'total minus collect' is the closer "
+            "(still not equal) comparison. Both are shown; neither is tuned.", "",
             "Includes real fsync on this filesystem (the paper reports a ~10x slowdown on a non-native filesystem), the Flask "
             "test client for software observations, and file I/O in the pipeline's log and notifier. Excludes: Wazuh log "
             "collection and transport, active-response dispatch, and interpreter start-up per alert (risk R2/R10): live "
