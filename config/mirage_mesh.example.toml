@@ -1,0 +1,32 @@
+# Example settings (PLAN 11.4). Decoy ids other than network-ssh-cowrie-01 are placeholders.
+[paths]
+log_dir = "/var/log/mirage-mesh"          # one <decoy_id>.jsonl per decoy
+orchestration_log = "/var/log/mirage-mesh/orchestration.log"
+
+[network]
+decoy_id = "network-ssh-cowrie-01"
+cowrie_log = "/home/cowrie/cowrie/var/log/cowrie/cowrie.json"
+
+[system]
+decoy_id = "system-account-01"
+account = "backup-admin"
+auth_log = "/var/log/auth.log"
+
+[software]
+decoy_id = "software-fakeadmin-01"
+bind = "0.0.0.0:8080"
+path = "/admin"
+
+[data]
+decoy_id = "data-honeytoken-01"
+watch_key = "mirage_honeytoken"
+honeytoken_path = "/opt/backup/.aws/credentials"
+audit_log = "/var/log/audit/audit.log"
+
+[notify]
+backends = ["console", "file"]
+
+[evaluation]
+tau_seconds = 1.0
+weights = [0.2, 0.2, 0.2, 0.2, 0.2]
+seed = 20261213
