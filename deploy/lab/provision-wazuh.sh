@@ -21,7 +21,7 @@ else
   chmod 644 /usr/share/keyrings/wazuh.gpg
   echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list
   apt-get update -y
-  if ! apt-cache madison wazuh-manager | grep -qF "${WAZUH_VERSION}-1"; then
+  if ! apt-cache madison wazuh-manager | grep -F "${WAZUH_VERSION}-1" >/dev/null; then
     echo "FATAL: wazuh-manager ${WAZUH_VERSION}-1 is not in the apt repository. Available:"; apt-cache madison wazuh-manager
     exit 1
   fi
