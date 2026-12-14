@@ -34,34 +34,35 @@ function SaveCaptured([string]$Source, [string]$Name, $Content) {   # real lab o
     [IO.File]::WriteAllText((Join-Path $dir $Name), (Redact $text) + "`n", (New-Object Text.UTF8Encoding $false))
     Write-Host "wrote corpora\samples\$Source\captured\$Name"
 }
-function Ssh([string]$Role, [string]$Cmd, [switch]$Pre) {
+function Run-LabSsh([string]$Role, [string]$Cmd, [switch]$Pre) {
     if ($Pre) { & "$lab\lab-ssh.ps1" $Role -Pre $Cmd 2>&1 } else { & "$lab\lab-ssh.ps1" $Role $Cmd 2>&1 }
 }
 
 if ($Stage -eq 'pre') {
-    Save 'agent_control.pre.txt' (Ssh wazuh 'sudo /var/ossec/bin/agent_control -l')
-    Save 'verify-decoy.pre.txt'  (Ssh decoy 'sudo verify-decoy.sh; echo exit=$?' -Pre)
+    Save 'agent_control.pre.txt' (Run-LabSsh wazuh 'sudo /var/ossec/bin/agent_control -l')
+    Save 'verify-decoy.pre.txt'  (Run-LabSsh decoy 'sudo verify-decoy.sh; echo exit=$?' -Pre)
     return
 }
-Save 'agent_control.post.txt' (Ssh wazuh 'sudo /var/ossec/bin/agent_control -l')
-Save 'verify-decoy.post.txt'  (Ssh decoy 'sudo verify-decoy.sh; echo exit=$?')
-Save 'sshd-effective.txt'     (Ssh decoy "sudo sshd -T | grep -iE '^(port|listenaddress|allowusers|permitrootlogin|passwordauthentication)'")
-Save 'logtest-probe.txt'      (Ssh wazuh 'sudo python3 /usr/local/bin/wazuh_logtest.py /tmp/contract_events.jsonl /tmp/probe_out.jsonl --probe')
+Save 'agent_control.post.txt' (Run-LabSsh wazuh 'sudo /var/ossec/bin/agent_control -l')
+Save 'verify-decoy.post.txt'  (Run-LabSsh decoy 'sudo verify-decoy.sh; echo exit=$?')
+Save 'sshd-effective.txt'     (Run-LabSsh decoy "sudo sshd -T | grep -iE '^(port|listenaddress|allowusers|permitrootlogin|passwordauthentication)'")
+Save 'logtest-probe.txt'      (Run-LabSsh wazuh 'sudo python3 /usr/local/bin/wazuh_logtest.py /tmp/contract_events.jsonl /tmp/probe_out.jsonl --probe')
 $contract = Join-Path $root 'docs\data\lab_contract.json'
 if (Test-Path $contract) { Save 'lab_contract.json' (Get-Content $contract -Raw) } else { Write-Warning "missing $contract (run lab_contract.py compare first)" }
-$names = Ssh decoy 'ls -1t /var/log/mirage-mesh/ar-capture/ 2>/dev/null | head -3'
+$names = Run-LabSsh decoy 'ls -1t /var/log/mirage-mesh/ar-capture/ 2>/dev/null | head -3'
 if (-not $names) { Write-Warning 'no captured active-response message on the decoy' }
 foreach ($n in @($names) | Where-Object { $_ -match '^[0-9]+\.json$' }) {   # name pattern checked: it goes into a remote command
-    Save "ar-message-$n" (Ssh decoy "cat /var/log/mirage-mesh/ar-capture/$n")
+    Save "ar-message-$n" (Run-LabSsh decoy "cat /var/log/mirage-mesh/ar-capture/$n")
 }
 # raw native logs from the live run -> captured samples (redacted; adapter tests run on them when present)
-SaveCaptured 'authlog' 'auth.log'    (Ssh decoy "sudo tail -n $Lines /var/log/auth.log")
-SaveCaptured 'auditd'  'audit.log'   (Ssh decoy "sudo tail -n $Lines /var/log/audit/audit.log")
-SaveCaptured 'cowrie'  'cowrie.json' (Ssh decoy "sudo tail -n $Lines /opt/cowrie-run/var/log/cowrie/cowrie.json")
-Save 'decoy-active-responses.log.txt' (Ssh decoy 'sudo tail -n 60 /var/ossec/logs/active-responses.log')
-Save 'decoy-agent-ossec.log.txt'      (Ssh decoy 'sudo tail -n 60 /var/ossec/logs/ossec.log')
-Save 'decoy-orchestration.log.txt'    (Ssh decoy 'sudo tail -n 60 /var/log/mirage-mesh/orchestration.log')
-Save 'wazuh-manager-ossec.log.txt'    (Ssh wazuh 'sudo tail -n 80 /var/ossec/logs/ossec.log')
-Save 'wazuh-latest-alerts.txt'        (Ssh wazuh 'sudo tail -n 5 /var/ossec/logs/alerts/alerts.json')
-Save 'versions.txt' (@((Ssh wazuh 'dpkg-query -W wazuh-manager'), (Ssh decoy 'dpkg-query -W wazuh-agent'), (& vagrant --version), (& (if ($env:VBOXMANAGE) { $env:VBOXMANAGE } else { 'C:\Program Files\Oracle\VirtualBox\VBoxManage.exe' }) --version)))
+SaveCaptured 'authlog' 'auth.log'    (Run-LabSsh decoy "sudo tail -n $Lines /var/log/auth.log")
+SaveCaptured 'auditd'  'audit.log'   (Run-LabSsh decoy "sudo tail -n $Lines /var/log/audit/audit.log")
+SaveCaptured 'cowrie'  'cowrie.json' (Run-LabSsh decoy "sudo tail -n $Lines /opt/cowrie-run/var/log/cowrie/cowrie.json")
+Save 'decoy-active-responses.log.txt' (Run-LabSsh decoy 'sudo tail -n 60 /var/ossec/logs/active-responses.log')
+Save 'decoy-agent-ossec.log.txt'      (Run-LabSsh decoy 'sudo tail -n 60 /var/ossec/logs/ossec.log')
+Save 'decoy-orchestration.log.txt'    (Run-LabSsh decoy 'sudo tail -n 60 /var/log/mirage-mesh/orchestration.log')
+Save 'wazuh-manager-ossec.log.txt'    (Run-LabSsh wazuh 'sudo tail -n 80 /var/ossec/logs/ossec.log')
+Save 'wazuh-latest-alerts.txt'        (Run-LabSsh wazuh 'sudo tail -n 5 /var/ossec/logs/alerts/alerts.json')
+$vbox = if ($env:VBOXMANAGE) { $env:VBOXMANAGE } else { 'C:\Program Files\Oracle\VirtualBox\VBoxManage.exe' }
+Save 'versions.txt' (@((Run-LabSsh wazuh 'dpkg-query -W wazuh-manager'), (Run-LabSsh decoy 'dpkg-query -W wazuh-agent'), (& vagrant --version), (& $vbox --version)))
 Write-Host "`nCollected into $Out . Skim it, then share the folder."
