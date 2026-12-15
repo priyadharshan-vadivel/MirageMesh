@@ -77,3 +77,5 @@ See the `backend=sim` markers in every command's output.
 | L2 system | Profile, whole-word `auth.log` parser | Accounts in a sandbox passwd/shadow. `auth.log` is a sandbox file |
 | L3 software | Flask server, route swap, alerts, rate limit, brute force | Nothing. The routes file just lives in the home folder |
 | L4 data | Honeytoken files (inside the sandbox), auditd record parser | No `auditctl`. Watches are a sandbox table. Audit records are written by the sim |
+| M3 trigger | Collector, Critical trigger, cooldown, merging, evidence copy, rotation | The attacker: `simulate-attack` writes an audit record; nothing real is read |
+| M4 selector | Greedy ATT&CK selection and validation | Nothing. The weights are our own values, not measured |
