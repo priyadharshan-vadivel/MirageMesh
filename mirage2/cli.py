@@ -14,6 +14,7 @@ from .sinks import count_lines, read_jsonl
 from .state import LockBusy, StateError, StateStore
 
 DEFAULT_CONFIG = "config/mirage.yaml"
+INTERRUPTED = 130   # Ctrl-C: non-zero so a calling script (demo.sh) stops too
 
 
 def _parser():
@@ -208,6 +209,7 @@ def cmd_run(args, cfg):
         run_loop(eng, timer, count=args.count, out=lambda s: print(s, flush=True))
     except KeyboardInterrupt:
         print("stopped")
+        return INTERRUPTED
     return 0
 
 
@@ -225,7 +227,7 @@ def cmd_serve(args, cfg):
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        pass
+        return INTERRUPTED
     return 0
 
 
@@ -242,7 +244,8 @@ def cmd_watch(args, cfg):
     try:
         stats = run_collector(col, poll=cfg["triggers"]["poll_seconds"], once=args.once, duration=args.duration)
     except KeyboardInterrupt:
-        stats = col.stats
+        out("stopped")
+        return INTERRUPTED
     out(f"collector: {stats['ingested']} events ingested from logs, {stats['seen']} alerts checked, "
         f"{stats['selftests_skipped']} self-tests skipped, {stats['quarantined']} quarantined")
     return 0

@@ -1,0 +1,205 @@
+web decoy (real Flask) listening on http://127.0.0.1:8080 ; routes from /home/user/demo-run/run/web_routes.json (backend=sim) ; alerts -> /home/user/demo-run/logs/events.jsonl
+
+===== 0. init: deploy generation 1 of all four layers (make-before-break, self-tested) =====
+$ mirage-rotate init --role edge_web
+initialised generation 1 on vm role=edge_web  backend=sim
+  network   network-g0001  self-test ok via sim cowrie log
+  system    system-g0001  self-test ok via sim auth.log
+  software  software-g0001  self-test ok via http
+  data      data-g0001  self-test ok via sim auditd
+watching cowrie, auth.log, audit and web events; cooldown 300s per layer  backend=sim
+
+===== 1. status: generation 1, four decoys =====
+$ mirage-rotate status
+backend=sim  host=vm  role=edge_web
+generation: 1
+last rotation: init (init role=edge_web) at 2026-12-15T16:20:42.064Z
+LAYER     DECOY ID        LIVE  MONITORED  RETIRING         SUMMARY
+network   network-g0001   yes   yes        -                port 2222, SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u3, host build-int-02
+system    system-g0001    yes   yes        -                accounts admin-service
+software  software-g0001  yes   yes        -                route /console (corporate_sso)
+data      data-g0001      yes   yes        -                file /home/svc-backup/.ssh/id_ed25519 (watch mirage_g0001)
+4 active decoys; events: 0 stored, 0 quarantined, 4 self-tests
+
+===== 2. visit the decoy page -> an alert is stored in events.jsonl =====
+$ curl -s -o /dev/null -w    HTTP %{http_code}\n http://127.0.0.1:8080/console
+   HTTP 200
+   events.jsonl now has 1 event(s); newest:
+   {"layer": "software", "event_type": "admin_scan", "severity": "high", "technique_id": "T1595", "decoy_id": "software-g0001", "source_ip": "127.0.0.1", "route": "/console", "retired": false}
+
+===== 6a. BEFORE rotation: banner, accounts, honeytoken path =====
+$ mirage-rotate show network
+[network] network-g0001  generation 1  created 2026-12-15T16:20:42.037Z  backend=sim
+  ssh banner : SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u3
+  hostname   : build-int-02
+  fake OS    : Debian GNU/Linux 12 (bookworm) / kernel 6.1.0-25-amd64 x86_64
+  port       : 2222
+  credential : git / ********
+  credential : test / ********
+  credential : ubuntu / ********
+  redirect   : {'port': 2222, 'target': 'network-g0001'}  (backend=sim: file, no real port forward)
+  cowrie log : /home/user/demo-run/sandbox/network/decoys/network-g0001/var/log/cowrie/cowrie.json
+  container  : not started (backend=sim); command recorded in docker_run.json
+$ mirage-rotate show system
+[system] system-g0001  generation 1  created 2026-12-15T16:20:42.037Z  backend=sim
+  account    : admin-service uid=1680 shell=/usr/sbin/nologin locked=True sudo=False groups=none
+  pool       : admin-service, deploy-key, sys-check (all names are watched, active or not)
+  passwd     : /home/user/demo-run/sandbox/system/etc/passwd  (backend=sim: sandbox file, no real user created)
+  accounts   : admin-service
+$ mirage-rotate show data
+[data] data-g0001  generation 1  created 2026-12-15T16:20:42.037Z  backend=sim
+  honeytoken : /home/svc-backup/.ssh/id_ed25519  (ssh)
+  audit key  : mirage_g0001
+  file       : /home/user/demo-run/sandbox/fs/home/svc-backup/.ssh/id_ed25519  exists: yes  (backend=sim: inside sandbox)
+  watches    : ['mirage_g0001']  (backend=sim: no real auditctl)
+  content    : ********  (use --reveal)
+
+===== 3. manual rotation -> generation 2 =====
+$ mirage-rotate rotate --reason manual
+rotated network, system, software, data -> generation 2 (reason: manual)  backend=sim
+$ mirage-rotate status
+backend=sim  host=vm  role=edge_web
+generation: 2
+last rotation: rotate (manual) at 2026-12-15T16:20:42.926Z
+LAYER     DECOY ID        LIVE  MONITORED  RETIRING         SUMMARY
+network   network-g0002   yes   yes        -                port 22022, SSH-2.0-OpenSSH_8.4p1 Debian-5+deb11u3, host db-core-14
+system    system-g0002    yes   yes        -                accounts deploy-key
+software  software-g0002  yes   yes        -                route /ops/dashboard (devops_console)
+data      data-g0002      yes   yes        -                file /opt/backup/.aws/credentials (watch mirage_g0002)
+4 active decoys; events: 1 stored, 0 quarantined, 8 self-tests
+
+===== 4. OLD route /console -> 404, but it still raises an alert =====
+$ curl -s -o /dev/null -w    HTTP %{http_code}\n http://127.0.0.1:8080/console
+   HTTP 404
+   events.jsonl now has 2 event(s); newest:
+   {"layer": "software", "event_type": "admin_scan", "severity": "high", "technique_id": "T1595", "decoy_id": "software-g0001", "source_ip": "127.0.0.1", "route": "/console", "retired": true}
+
+===== 5. NEW route /ops/dashboard -> 200 =====
+$ curl -s -o /dev/null -w    HTTP %{http_code}\n http://127.0.0.1:8080/ops/dashboard
+   HTTP 200
+   events.jsonl now has 3 event(s); newest:
+   {"layer": "software", "event_type": "admin_scan", "severity": "high", "technique_id": "T1595", "decoy_id": "software-g0002", "source_ip": "127.0.0.1", "route": "/ops/dashboard", "retired": false}
+
+===== 6b. AFTER rotation: banner, accounts, honeytoken path =====
+$ mirage-rotate show network
+[network] network-g0002  generation 2  created 2026-12-15T16:20:42.897Z  backend=sim
+  ssh banner : SSH-2.0-OpenSSH_8.4p1 Debian-5+deb11u3
+  hostname   : db-core-14
+  fake OS    : Debian GNU/Linux 11 (bullseye) / kernel 5.10.0-32-amd64 x86_64
+  port       : 22022
+  credential : ubuntu / ********
+  credential : backup / ********
+  credential : root / ********
+  redirect   : {'port': 22022, 'target': 'network-g0002'}  (backend=sim: file, no real port forward)
+  cowrie log : /home/user/demo-run/sandbox/network/decoys/network-g0002/var/log/cowrie/cowrie.json
+  container  : not started (backend=sim); command recorded in docker_run.json
+$ mirage-rotate show system
+[system] system-g0002  generation 2  created 2026-12-15T16:20:42.897Z  backend=sim
+  account    : deploy-key uid=1649 shell=/usr/sbin/nologin locked=True sudo=False groups=none
+  pool       : admin-service, deploy-key, sys-check (all names are watched, active or not)
+  passwd     : /home/user/demo-run/sandbox/system/etc/passwd  (backend=sim: sandbox file, no real user created)
+  accounts   : deploy-key
+$ mirage-rotate show data
+[data] data-g0002  generation 2  created 2026-12-15T16:20:42.897Z  backend=sim
+  honeytoken : /opt/backup/.aws/credentials  (aws)
+  audit key  : mirage_g0002
+  file       : /home/user/demo-run/sandbox/fs/opt/backup/.aws/credentials  exists: yes  (backend=sim: inside sandbox)
+  watches    : ['mirage_g0002']  (backend=sim: no real auditctl)
+  content    : ********  (use --reveal)
+
+   old honeytoken file: /home/user/demo-run/sandbox/fs/home/svc-backup/.ssh/id_ed25519 -> gone
+   new honeytoken file: /home/user/demo-run/sandbox/fs/opt/backup/.aws/credentials -> exists
+   (backend=sim: the honeytoken files are real files inside /home/user/demo-run/sandbox/fs)
+
+===== 8. SIMULATED honeytoken read -> Critical alert -> evidence -> only the data layer rotates (M3) =====
+$ mirage-rotate simulate-attack honeytoken
+SIMULATED ATTACK (backend=sim): process 'cat' pid=35529 uid=1000 read honeytoken /opt/backup/.aws/credentials (data-g0002)
+  sandbox file : /home/user/demo-run/sandbox/fs/opt/backup/.aws/credentials
+  audit record : appended to /home/user/demo-run/sandbox/audit/audit.log with key mirage_g0002
+  nothing real was read and no real audit rule exists; run `mirage-rotate watch` to process it
+   generation is now 3: rotated by the Critical trigger, not by hand
+   watch output (background collector):
+     ALERT critical data     honeytoken_access T1552 decoy=data-g0002 src=None
+     TRIGGER critical honeytoken_access on data-g0002: evidence saved to /home/user/demo-run/evidence/20261215T162044Z_data_data-g0002_3fa237d9
+     ROTATED data -> generation 3 (reason: critical honeytoken_access)  backend=sim
+$ mirage-rotate status
+backend=sim  host=vm  role=edge_web
+generation: 3
+last rotation: rotate (critical:honeytoken_access event=3fa237d9-b03d-4a23-9bb6-802d12c9746b) at 2026-12-15T16:20:44.171Z
+LAYER     DECOY ID        LIVE  MONITORED  RETIRING         SUMMARY
+network   network-g0002   yes   yes        -                port 22022, SSH-2.0-OpenSSH_8.4p1 Debian-5+deb11u3, host db-core-14
+system    system-g0002    yes   yes        -                accounts deploy-key
+software  software-g0002  yes   yes        -                route /ops/dashboard (devops_console)
+data      data-g0003      yes   yes        -                file /srv/deploy/.ssh/id_backup (watch mirage_g0003)
+4 active decoys; events: 4 stored, 0 quarantined, 9 self-tests
+   evidence saved before the rotation:
+     /home/user/demo-run/evidence/20261215T162044Z_data_data-g0002_3fa237d9/
+       manifest.json
+       profile.json
+       related_events.jsonl
+       trigger_event.json
+
+===== 9. 9 more SIMULATED reads inside the 300 s cooldown -> merged, no new rotation =====
+   9 x SIMULATED ATTACK (backend=sim) written
+     MERGED critical honeytoken_access on data into generation 3 (cooldown 300s, 298s left)
+     MERGED critical honeytoken_access on data into generation 3 (cooldown 300s, 298s left)
+   MERGED lines: 9   critical rotations: 1   generation: 3
+
+===== alerts so far =====
+$ mirage-rotate events --tail 5
+13 events in /home/user/demo-run/logs/events.jsonl
+  2026-12-15T16:20:44.940Z critical data     honeytoken_access T1552 decoy=data-g0003 src=None 
+  2026-12-15T16:20:45.020Z critical data     honeytoken_access T1552 decoy=data-g0003 src=None 
+  2026-12-15T16:20:45.101Z critical data     honeytoken_access T1552 decoy=data-g0003 src=None 
+  2026-12-15T16:20:45.184Z critical data     honeytoken_access T1552 decoy=data-g0003 src=None 
+  2026-12-15T16:20:45.263Z critical data     honeytoken_access T1552 decoy=data-g0003 src=None 
+
+===== 7. timer rotation: mirage-rotate run --interval 20 (stops after 2 rotations) =====
+$ mirage-rotate run --interval 20 --count 2
+timer started: every 20s (+ up to 5% random delay), next rotation in 20.8s  backend=sim
+[16:21:07] timer rotation -> generation 4 (network, system, software, data)  backend=sim
+[16:21:28] timer rotation -> generation 5 (network, system, software, data)  backend=sim
+$ mirage-rotate status
+backend=sim  host=vm  role=edge_web
+generation: 5
+last rotation: rotate (timer) at 2026-12-15T16:21:28.160Z
+LAYER     DECOY ID        LIVE  MONITORED  RETIRING         SUMMARY
+network   network-g0005   yes   yes        -                port 8022, SSH-2.0-OpenSSH_8.4p1 Debian-5+deb11u3, host jump-dc1-19
+system    system-g0005    yes   yes        -                accounts deploy-key
+software  software-g0005  yes   yes        -                route /admin (corporate_sso)
+data      data-g0005      yes   yes        -                file /opt/app/shared/.env.production (watch mirage_g0005)
+4 active decoys; events: 13 stored, 0 quarantined, 17 self-tests
+
+===== 10. ATT&CK-based selection by host role (M4); weights are our values, not MITRE's =====
+$ mirage-select --role edge_web
+role=edge_web budget=2
+  1. network   score 0.65  adds T1046 (0.15), T1059 (0.05), T1078 (0.10), T1105 (0.05), T1110 (0.30)
+  2. software  score 0.30  adds T1595 (0.30); already covered: T1110
+  uncovered: T1548 (0.02), T1552 (0.03)
+  note: weights are our starting values from config/roles.yaml, not official MITRE figures; method inspired by Zambianco et al. (2025)
+$ mirage-select --role internal_data
+role=internal_data budget=2
+  1. system    score 0.55  adds T1078 (0.20), T1110 (0.10), T1548 (0.25)
+  2. data      score 0.30  adds T1552 (0.30)
+  uncovered: T1046 (0.05), T1059 (0.05), T1105 (0.03), T1595 (0.02)
+  note: weights are our starting values from config/roles.yaml, not official MITRE figures; method inspired by Zambianco et al. (2025)
+$ mirage-select --role ssh_bastion
+role=ssh_bastion budget=2
+  1. network   score 0.85  adds T1046 (0.15), T1059 (0.10), T1078 (0.25), T1105 (0.05), T1110 (0.30)
+  2. system    score 0.10  adds T1548 (0.10); already covered: T1078, T1110
+  uncovered: T1552 (0.03), T1595 (0.02)
+  note: weights are our starting values from config/roles.yaml, not official MITRE figures; method inspired by Zambianco et al. (2025)
+
+===== self-tests never trigger: the collector ran through every rotation above =====
+   critical rotations started by the trigger: 1 (expected 1)
+   13 events in /home/user/demo-run/logs/events.jsonl
+
+===== rotation log (logs/rotation.jsonl, no secrets) =====
+   2026-12-15T16:20:42.065Z init   ok=True generation=1 reason='init role=edge_web' backend=sim
+   2026-12-15T16:20:42.926Z rotate ok=True generation=2 reason='manual' backend=sim
+   2026-12-15T16:20:44.172Z rotate ok=True generation=3 reason='critical:honeytoken_access event=3fa237d9-b03d-4a23-9bb6-802d12c9746b' backend=sim
+   2026-12-15T16:21:07.947Z rotate ok=True generation=4 reason='timer' backend=sim
+   2026-12-15T16:21:28.161Z rotate ok=True generation=5 reason='timer' backend=sim
+   + 9 Critical alerts merged by the cooldown (action=critical_merged)
+
+demo finished; files are in /home/user/demo-run

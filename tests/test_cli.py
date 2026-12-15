@@ -170,3 +170,27 @@ def test_events_tail_zero_prints_only_the_count(cli):
     cli("watch", "--once")
     code, out = cli("events", "--tail", "0")
     assert code == 0 and "1 events" in out and "honeytoken_access" not in out
+
+
+# ---------------------------------------------------------------- Ctrl-C
+@pytest.mark.parametrize("cmd,target", [
+    (["run", "--interval", "1"], "mirage2.rotation.triggers.run_loop"),
+    (["watch"], "mirage2.collector.run_collector"),
+])
+def test_ctrl_c_exits_130_so_calling_scripts_stop(cli, monkeypatch, cmd, target):
+    """A Ctrl-C must not look like success (exit 0), or demo.sh carries on after it."""
+    cli("init", "--role", "edge_web")
+    def interrupted(*a, **k):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(target, interrupted)
+    code, out = cli(*cmd)
+    assert code == 130
+
+
+def test_ctrl_c_on_serve_exits_130(cli, monkeypatch):
+    import werkzeug.serving
+    def interrupted(self, *a, **k):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(werkzeug.serving.BaseWSGIServer, "serve_forever", interrupted)
+    code, _ = cli("serve", "--port", "0")
+    assert code == 130
