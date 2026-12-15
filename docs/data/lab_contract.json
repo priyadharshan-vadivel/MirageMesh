@@ -1,0 +1,2903 @@
+{
+ "rows": [
+  {
+   "layer": "network",
+   "line": 1,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 2,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 3,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 4,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 5,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 6,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 7,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 8,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 9,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 10,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 11,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 12,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 13,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 14,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 15,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 16,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 17,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 18,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 19,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 20,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 21,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 22,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 23,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 24,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 25,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 26,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 27,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 28,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 29,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 30,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 31,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 32,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 33,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 34,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 35,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 36,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 37,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 38,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 39,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 40,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 41,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 42,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 43,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 44,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 45,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 46,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 47,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 48,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 49,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 50,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 51,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 52,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 53,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 54,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 55,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 56,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 57,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 58,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 59,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 60,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 61,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 62,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 63,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 64,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 65,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 66,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 67,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 68,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 69,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 70,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 71,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 72,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 73,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 74,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 75,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 76,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 77,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 78,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 79,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 80,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 81,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 82,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 83,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 84,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 85,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 86,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 87,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 88,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 89,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 90,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 91,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 92,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 93,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 94,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 95,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 96,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 97,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 98,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 99,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 100,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 101,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 102,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 103,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 104,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 105,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "software",
+   "line": 106,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "software",
+   "line": 107,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "software",
+   "line": 108,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 109,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 110,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 111,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 112,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 113,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 114,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "software",
+   "line": 115,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "software",
+   "line": 116,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "software",
+   "line": 117,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 118,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 119,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 120,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 121,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 122,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "data",
+   "line": 123,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "data",
+   "line": 124,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "data",
+   "line": 125,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "data",
+   "line": 126,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "data",
+   "line": 127,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "data",
+   "line": 128,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "data",
+   "line": 129,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 130,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 131,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "network",
+   "line": 132,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 133,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 134,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 135,
+   "python_all": [
+    100200,
+    100201
+   ],
+   "python_deepest": 100201,
+   "real": 100201,
+   "real_level": 10,
+   "real_mitre": [
+    "T1046",
+    "T1059",
+    "T1078",
+    "T1105",
+    "T1110"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "network",
+   "line": 136,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 137,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 138,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "network",
+   "line": 139,
+   "python_all": [
+    100200,
+    100201,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 140,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 141,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 142,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 143,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 144,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 145,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 146,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 147,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 148,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 149,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 150,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 151,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 152,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 153,
+   "python_all": [
+    100200,
+    100202,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "system",
+   "line": 154,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "system",
+   "line": 155,
+   "python_all": [
+    100200,
+    100202
+   ],
+   "python_deepest": 100202,
+   "real": 100202,
+   "real_level": 10,
+   "real_mitre": [
+    "T1078",
+    "T1110",
+    "T1548"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 156,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "software",
+   "line": 157,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "software",
+   "line": 158,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "medium"
+  },
+  {
+   "layer": "software",
+   "line": 159,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 160,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 161,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 162,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 163,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "software",
+   "line": 164,
+   "python_all": [
+    100200,
+    100203
+   ],
+   "python_deepest": 100203,
+   "real": 100203,
+   "real_level": 10,
+   "real_mitre": [
+    "T1110",
+    "T1595"
+   ],
+   "real_mitre_covers_layer_set": true,
+   "severity": "high"
+  },
+  {
+   "layer": "data",
+   "line": 165,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "data",
+   "line": 166,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "data",
+   "line": 167,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "data",
+   "line": 168,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "data",
+   "line": 169,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "data",
+   "line": 170,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  },
+  {
+   "layer": "data",
+   "line": 171,
+   "python_all": [
+    100200,
+    100204,
+    100210
+   ],
+   "python_deepest": 100210,
+   "real": 100210,
+   "real_level": 13,
+   "real_mitre": [],
+   "real_mitre_covers_layer_set": false,
+   "severity": "critical"
+  }
+ ],
+ "summary": {
+  "critical_also_alerts_layer_rule": 0,
+  "critical_events": 79,
+  "critical_real_mitre_covers_layer_set": 0,
+  "critical_real_mitre_nonempty": 0,
+  "critical_real_rule_100210": 79,
+  "events": 171,
+  "label": "VirtualBox on WSL2 hypervisor (Wazuh 4.14.x; correctness check, not a timing result)",
+  "logtest_answered": 171,
+  "real_rule_equals_python_deepest": 171
+ }
+}
