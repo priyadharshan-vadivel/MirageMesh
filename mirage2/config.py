@@ -29,6 +29,10 @@ DEFAULTS = {
         "brute_force_window_seconds": 60,
         "scan_404_threshold": 20,                # unknown paths per minute = scanning [ASSUMPTION]
     },
+    "triggers": {
+        "cooldown_seconds": 300,      # per layer; repeated Critical alerts merge [ASSUMPTION]
+        "poll_seconds": 0.5,          # how often `watch` reads the logs
+    },
     "network": {
         "cowrie_image": "cowrie/cowrie",         # pin a tested tag before M6
         "public_port": 22,

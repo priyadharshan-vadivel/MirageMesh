@@ -20,6 +20,10 @@ web:
   brute_force_window_seconds: 60   # ... within this window = brute_force (section 6.2)
   scan_404_threshold: 20       # unknown paths per minute from one IP = scanning [ASSUMPTION]
 
+triggers:
+  cooldown_seconds: 300        # per layer: Critical alerts inside it merge into one rotation [ASSUMPTION]
+  poll_seconds: 0.5            # how often `mirage-rotate watch` reads the logs
+
 network:
   cowrie_image: cowrie/cowrie  # pin a tested tag before M6
   public_port: 22

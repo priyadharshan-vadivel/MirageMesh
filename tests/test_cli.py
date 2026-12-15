@@ -116,3 +116,57 @@ def test_status_lists_layers_in_layer_order(cli):
     _, out = cli("status")
     pos = [out.index(f"{l}-g0001") for l in ("network", "system", "software", "data")]
     assert pos == sorted(pos)
+
+
+# ---------------------------------------------------------------- M3
+def test_simulate_attack_is_labelled_and_writes_only_a_sandbox_audit_record(cli, tmp_path):
+    cli("init", "--role", "edge_web")
+    audit = tmp_path / "home" / "sandbox" / "audit" / "audit.log"
+    before = audit.read_text().count("\n")
+    code, out = cli("simulate-attack", "honeytoken")
+    assert code == 0
+    assert "SIMULATED ATTACK" in out and "backend=sim" in out
+    lines = audit.read_text().splitlines()[before:]
+    assert any('key="mirage_g0001"' in l for l in lines)
+    # it writes the raw audit record only; the collector turns it into an alert
+    _, ev_out = cli("events")
+    assert "0 events" in ev_out
+
+
+def test_watch_once_turns_simulated_attack_into_critical_rotation(cli):
+    cli("init", "--role", "edge_web")
+    cli("simulate-attack", "honeytoken")
+    code, out = cli("watch", "--once")
+    assert code == 0 and "honeytoken_access" in out and "critical" in out
+    assert "evidence" in out and "generation 2" in out
+    _, st = cli("status")
+    assert "data-g0002" in st and "network-g0001" in st
+
+
+def test_watch_once_merges_repeated_attacks(cli):
+    cli("init", "--role", "edge_web")
+    for _ in range(10):
+        cli("simulate-attack", "honeytoken")
+    code, out = cli("watch", "--once")
+    assert code == 0 and out.count("MERGED") == 9
+    _, st = cli("status")
+    assert "generation: 2" in st
+
+
+def test_simulate_attack_refused_on_linux_backend(cli, tmp_path):
+    cli("init", "--role", "edge_web")
+    state = tmp_path / "home" / "state.json"
+    import json as _j
+    s = _j.loads(state.read_text())
+    s["backend"] = "linux"
+    state.write_text(_j.dumps(s))
+    code, out = cli("simulate-attack", "honeytoken")
+    assert code != 0
+
+
+def test_events_tail_zero_prints_only_the_count(cli):
+    cli("init", "--role", "edge_web")
+    cli("simulate-attack", "honeytoken")
+    cli("watch", "--once")
+    code, out = cli("events", "--tail", "0")
+    assert code == 0 and "1 events" in out and "honeytoken_access" not in out

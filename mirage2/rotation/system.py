@@ -38,9 +38,9 @@ def parse_auth_line(line: str, pool, owners: dict, default_decoy_id: str, host: 
         if ip in (None, "", "UNKNOWN"):
             ip = None
         decoy = owners.get(user, default_decoy_id)
+        # never infer "self-test" from log text: an attacker can influence it.
+        # The collector skips self-tests by registered PID + marker instead.
         details = {"account_active": user in owners, "raw": line[:500]}
-        if "mirage-selftest=" in line:
-            details["self_test"] = True
         return schema.make_event(layer="system", event_type=etype, host=host, decoy_id=decoy,
                                  source_ip=ip, username=user, details=details)
     return None

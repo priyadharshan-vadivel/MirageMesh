@@ -89,6 +89,18 @@ class SimLayer(LayerBackend):
     def _selftest(self, event) -> None:
         self.ctx.pipeline.process(event, selftest=True)
 
+    # self-test markers: (pid + marker) of reads made by the rotation service itself
+    def selftests(self) -> list:
+        return _read_json(self.root / "selftests.json", [])
+
+    def _register_selftest(self, entry: dict) -> None:
+        marks = self.selftests() + [{**entry, "pid": os.getpid(), "at": schema.utc_now()}]
+        _write_json(self.root / "selftests.json", marks[-50:], 0o600)
+
+    def log_sources(self) -> dict:
+        """name -> log file the collector must follow for this layer."""
+        return {}
+
     # -- template methods ---------------------------------------------------
     def prepare(self, profile):
         d = self._dir(profile["decoy_id"])
@@ -154,6 +166,7 @@ class SimNetwork(SimLayer):
             if m and m["port"] == p["port"]:
                 return False, {"reason": f"port {p['port']} already used by {other}"}
         session = f"selftest-{uuid.uuid4().hex[:12]}"
+        self._register_selftest({"session": session})
         rec = {"eventid": "cowrie.session.connect", "src_ip": "127.0.0.1", "src_port": 0,
                "dst_port": 2222, "session": session, "sensor": p["hostname"],
                "timestamp": schema.utc_now(), "self_test": True}
@@ -163,6 +176,7 @@ class SimNetwork(SimLayer):
             r = json.loads(line)
             if r.get("session") == session:
                 ev = net_logic.parse_cowrie_record(r, p["decoy_id"], self.ctx.host)
+                ev["details"]["self_test"] = True
                 self._selftest(ev)
                 return True, {"method": "sim cowrie log", "session": session}
         return False, {"reason": "self-test record not seen in cowrie log"}
@@ -186,6 +200,13 @@ class SimNetwork(SimLayer):
 
     def cowrie_log(self, decoy_id) -> Path:
         return self._log_path(decoy_id)
+
+    def log_sources(self) -> dict:
+        return {f"cowrie-{d}": self._log_path(d) for d in sorted(self.present())}
+
+    def is_selftest_record(self, rec: dict) -> bool:
+        return bool(rec.get("self_test")) and any(
+            m.get("session") == rec.get("session") for m in self.selftests())
 
 
 # ============================================================== L2 system
@@ -247,6 +268,13 @@ class SimSystem(SimLayer):
                  if n in keep or n not in {x["name"] for x in p["accounts"]}}
         self._write_accounts(accts)
 
+    def log_sources(self) -> dict:
+        return {"auth": self.auth_log}
+
+    def is_selftest_line(self, line: str) -> bool:
+        return any(f"sshd[{m['pid']}]" in line and f"mirage-selftest={m['nonce']}" in line
+                   for m in self.selftests())
+
     def owners(self) -> dict:
         cur = self.current()
         m = self.manifest(cur) if cur else None
@@ -259,6 +287,7 @@ class SimSystem(SimLayer):
             if not got or not got["locked"] or got["shell"] != "/usr/sbin/nologin":
                 return False, {"reason": f"account {a['name']} missing or not locked/nologin"}
         nonce = uuid.uuid4().hex[:12]
+        self._register_selftest({"nonce": nonce})
         name = p["accounts"][0]["name"]
         line = (f"{time.strftime('%b %d %H:%M:%S')} {self.ctx.host} sshd[{os.getpid()}]: "
                 f"Failed password for invalid user {name} from 127.0.0.1 port 0 ssh2 mirage-selftest={nonce}")
@@ -269,6 +298,7 @@ class SimSystem(SimLayer):
             if nonce in l:
                 ev = sys_logic.parse_auth_line(l, tuple(p["pool"]), owners, p["decoy_id"], self.ctx.host)
                 if ev:
+                    ev["details"]["self_test"] = True
                     self._selftest(ev)
                     return True, {"method": "sim auth.log", "account": name}
         return False, {"reason": "self-test auth.log line was not detected"}
@@ -447,6 +477,9 @@ class SimData(SimLayer):
 
     def selftests(self) -> list:
         return _read_json(self.audit_dir / "selftests.json", [])
+
+    def log_sources(self) -> dict:
+        return {"audit": self.audit_log}
 
     # -- layer hooks ---------------------------------------------------------
     def preflight(self):

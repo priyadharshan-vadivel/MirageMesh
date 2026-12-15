@@ -1,7 +1,7 @@
-# Mirage Mesh Phase II: rotating decoys (milestones M0–M2)
+# Mirage Mesh Phase II: rotating decoys (milestones M0–M4)
 
 A defensive cyber-deception project for our own lab VMs. The specification is in
-`MIRAGE_MESH_PHASE2_BUILD.md`. This build covers **M0, M1 and M2 only**.
+`MIRAGE_MESH_PHASE2_BUILD.md`. This build covers **M0 to M4 only**.
 
 Everything runs on the **sim backend**: no root, no `sudo`, and no changes to real users,
 PAM, `auditd` or the firewall. The **Flask web decoy is real**. It listens on
@@ -34,9 +34,11 @@ mirage-rotate show network|system|software|data [--reveal]
 mirage-rotate rotate [--layer data] --reason manual
 mirage-rotate run --interval 20              # timer rotation; Ctrl-C to stop
 mirage-rotate events --tail 10
+mirage-rotate watch &                        # M3: follow logs; Critical alert -> evidence -> rotate that layer
+mirage-rotate simulate-attack honeytoken     # M3: SIMULATED attacker read (sandbox audit record only)
 ```
 
-`serve` and `events` are additions to the CLI in section 7.
+`serve`, `events`, `watch` and `simulate-attack` are additions to the CLI in section 7.
 
 ## Layout
 
@@ -49,11 +51,13 @@ mirage-rotate events --tail 10
 | `mirage2/state.py` | Atomic state file (temp, fsync, `os.replace`) and rotation lock |
 | `mirage2/rotation/engine.py` | Make-before-break engine, rollback, crash recovery |
 | `mirage2/rotation/{network,system,software,data}.py` | Rendering, log parsing and sample event for each layer |
-| `mirage2/rotation/triggers.py` | Timer with jitter (the Critical trigger is M3) |
 | `mirage2/backends/sim.py` | Sandbox backend for all four layers |
 | `mirage2/backends/linux.py` | Placeholder that refuses to run (M6) |
 | `mirage2/web.py` | Flask decoy: catch-all route and a swappable `RouteTable` |
 | `mirage2/monitors.py` | Log follower (partial lines, log rotation) |
+| `mirage2/collector.py` | M3: follows Cowrie, auth.log, audit and web events; feeds pipeline and trigger |
+| `mirage2/rotation/triggers.py` | Timer (M2) and Critical-alert trigger with per-layer cooldown (M3) |
+| `mirage2/evidence.py` | M3: evidence copy (profile + related events) before a Critical rotation |
 
 Files under the home folder:
 - `state.json`

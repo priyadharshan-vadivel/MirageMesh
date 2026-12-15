@@ -46,6 +46,16 @@ def _parser():
     s = sub.add_parser("serve", help="run the Flask web decoy on 127.0.0.1")
     s.add_argument("--port", type=int)
 
+    s = sub.add_parser("watch", help="follow decoy logs; Critical alerts rotate the affected layer")
+    s.add_argument("--once", action="store_true", help="read what is there now, then exit")
+    s.add_argument("--duration", type=float, help="stop after this many seconds")
+    s.add_argument("--cooldown", type=float, help="per-layer cooldown in seconds (default from config: 300)")
+
+    s = sub.add_parser("simulate-attack", help="SIMULATED: write a sandbox audit record as if an attacker read the honeytoken")
+    s.add_argument("target", choices=("honeytoken",))
+    s.add_argument("--comm", default="cat", help="process name in the fake audit record")
+    s.add_argument("--uid", type=int, default=1000)
+
     s = sub.add_parser("events", help="print recent alert events")
     s.add_argument("--tail", type=int, default=10)
     return p
@@ -219,10 +229,49 @@ def cmd_serve(args, cfg):
     return 0
 
 
+def cmd_watch(args, cfg):
+    from .collector import Collector, run_collector
+    from .rotation.triggers import CriticalTrigger
+    eng = build_engine(cfg)
+    eng.store.load()     # fail early if not initialised
+    out = lambda s: print(s, flush=True)  # noqa: E731
+    cooldown = cfg["triggers"]["cooldown_seconds"] if args.cooldown is None else args.cooldown
+    trig = CriticalTrigger(eng, cooldown_seconds=cooldown, out=out)
+    col = Collector(eng, trigger=trig, out=out)
+    out(f"watching cowrie, auth.log, audit and web events; cooldown {cooldown:g}s per layer  backend={cfg.backend}")
+    try:
+        stats = run_collector(col, poll=cfg["triggers"]["poll_seconds"], once=args.once, duration=args.duration)
+    except KeyboardInterrupt:
+        stats = col.stats
+    out(f"collector: {stats['ingested']} events ingested from logs, {stats['seen']} alerts checked, "
+        f"{stats['selftests_skipped']} self-tests skipped, {stats['quarantined']} quarantined")
+    return 0
+
+
+def cmd_simulate_attack(args, cfg):
+    import random
+    if cfg.backend != "sim":
+        print("error: simulate-attack only exists on backend=sim", file=sys.stderr)
+        return 2
+    eng = build_engine(cfg)
+    d = eng.backend["data"]
+    p = eng.store.load()["layers"]["data"]["active"]
+    # a pid that is not a registered rotation self-test, as a real attacker's would be
+    taken = {int(m["pid"]) for m in d.selftests()}
+    pid = random.choice([x for x in range(20000, 60000) if x not in taken])
+    d.access(p["path"], pid=pid, comm=args.comm, uid=args.uid)
+    print(f"SIMULATED ATTACK (backend=sim): process '{args.comm}' pid={pid} uid={args.uid} "
+          f"read honeytoken {p['path']} ({p['decoy_id']})")
+    print(f"  sandbox file : {d.file_for(p['path'])}")
+    print(f"  audit record : appended to {d.audit_log} with key {p['audit_key']}")
+    print("  nothing real was read and no real audit rule exists; run `mirage-rotate watch` to process it")
+    return 0
+
+
 def cmd_events(args, cfg):
     evs = read_jsonl(cfg.home / "logs" / "events.jsonl")
     print(f"{len(evs)} events in {cfg.home / 'logs' / 'events.jsonl'}")
-    for e in evs[-args.tail:]:
+    for e in (evs[-args.tail:] if args.tail > 0 else []):
         d = e["details"]
         extra = ""
         if e["layer"] == "software":
@@ -233,7 +282,8 @@ def cmd_events(args, cfg):
 
 
 COMMANDS = {"init": cmd_init, "status": cmd_status, "show": cmd_show, "rotate": cmd_rotate,
-            "run": cmd_run, "serve": cmd_serve, "events": cmd_events}
+            "run": cmd_run, "serve": cmd_serve, "events": cmd_events, "watch": cmd_watch,
+            "simulate-attack": cmd_simulate_attack}
 
 
 def main(argv=None) -> int:
