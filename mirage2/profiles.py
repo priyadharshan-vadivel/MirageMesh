@@ -73,8 +73,11 @@ def _pick_different(rng, options, avoid):
 
 
 def _network(gen, prev, rng, avoid):
-    persona = rng.choice(PERSONAS)
+    # banner, OS and kernel change together (one persona); host name changes too
+    persona = PERSONAS[_pick_different(rng, range(len(PERSONAS)), {prev["persona"]} if prev else set())]
     hostname = f"{rng.choice(HOST_ROLES)}-{rng.choice(HOST_ENVS)}-{rng.randint(1, 24):02d}"
+    while prev and hostname == prev["hostname"]:
+        hostname = f"{rng.choice(HOST_ROLES)}-{rng.choice(HOST_ENVS)}-{rng.randint(1, 24):02d}"
     used_ports = set(avoid.get("ports", ())) | ({prev["port"]} if prev else set())
     prev_pw = {c["password"] for c in prev["credentials"]} if prev else set()
     creds = []
@@ -114,7 +117,8 @@ def _system(gen, prev, rng, avoid):
 
 def _software(gen, prev, rng, avoid):
     used = set(avoid.get("routes", ())) | ({prev["route"]} if prev else set())
-    template = rng.choice(WEB_TEMPLATES)
+    # a different login page as well as a different path
+    template = _pick_different(rng, WEB_TEMPLATES, {prev["template"]} if prev else set())
     return {
         "route": _pick_different(rng, WEB_ROUTES, used),
         "template": template,

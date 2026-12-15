@@ -16,7 +16,8 @@ from collections import defaultdict, deque
 from pathlib import Path
 from types import MappingProxyType
 
-from flask import Flask, abort, render_template_string, request
+from flask import Flask, abort, request
+from jinja2 import Environment
 
 from . import schema
 
@@ -86,6 +87,8 @@ _BASE = """<!doctype html><html><head><meta charset="utf-8"><title>{{ title }}</
 {% if error %}<p class="err">{{ error }}</p>{% endif %}
 <p class="foot">{{ footer }}</p></div></body></html>"""
 
+_JINJA = Environment(autoescape=True)
+
 TEMPLATES = {
     "corporate_sso": {
         "css": "body{font-family:Segoe UI,Arial;background:#eef2f7}.box{max-width:360px;margin:8% auto;background:#fff;"
@@ -117,8 +120,7 @@ TEMPLATES = {
 def render_login(meta: dict, error: str | None = None) -> str:
     t = TEMPLATES.get(meta.get("template"), TEMPLATES["corporate_sso"])
     title = meta.get("title", "Sign in")
-    return render_template_string(
-        _BASE, title=title, css=t["css"], body=t["body"].format(title=title),
+    return _JINJA.from_string(_BASE).render( title=title, css=t["css"], body=t["body"].format(title=title),
         user_label=t["user_label"], button=t["button"], footer=t["footer"], error=error)
 
 

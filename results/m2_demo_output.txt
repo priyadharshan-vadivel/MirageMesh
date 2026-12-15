@@ -1,0 +1,143 @@
+web decoy (real Flask) listening on http://127.0.0.1:8080 ; routes from /home/user/demo-run/run/web_routes.json (backend=sim) ; alerts -> /home/user/demo-run/logs/events.jsonl
+
+===== 0. init: deploy generation 1 of all four layers (make-before-break, self-tested) =====
+$ mirage-rotate init --role edge_web
+initialised generation 1 on vm role=edge_web  backend=sim
+  network   network-g0001  self-test ok via sim cowrie log
+  system    system-g0001  self-test ok via sim auth.log
+  software  software-g0001  self-test ok via http
+  data      data-g0001  self-test ok via sim auditd
+
+===== 1. status: generation 1, four decoys =====
+$ mirage-rotate status
+backend=sim  host=vm  role=edge_web
+generation: 1
+last rotation: init (init role=edge_web) at 2026-12-15T15:34:25.874Z
+LAYER     DECOY ID        LIVE  MONITORED  RETIRING         SUMMARY
+network   network-g0001   yes   yes        -                port 22022, SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.10, host web-core-15
+system    system-g0001    yes   yes        -                accounts deploy-key, sys-check
+software  software-g0001  yes   yes        -                route /v1/management (devops_console)
+data      data-g0001      yes   yes        -                file /srv/deploy/.aws/credentials (watch mirage_g0001)
+4 active decoys; events: 0 stored, 0 quarantined, 4 self-tests
+
+===== 2. visit the decoy page -> an alert is stored in events.jsonl =====
+$ curl -s -o /dev/null -w    HTTP %{http_code}\n http://127.0.0.1:8080/v1/management
+   HTTP 200
+   events.jsonl now has 1 event(s); newest:
+   {"layer": "software", "event_type": "admin_scan", "severity": "high", "technique_id": "T1595", "decoy_id": "software-g0001", "source_ip": "127.0.0.1", "route": "/v1/management", "retired": false}
+
+===== 6a. BEFORE rotation: banner, accounts, honeytoken path =====
+$ mirage-rotate show network
+[network] network-g0001  generation 1  created 2026-12-15T15:34:25.853Z  backend=sim
+  ssh banner : SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.10
+  hostname   : web-core-15
+  fake OS    : Ubuntu 22.04.4 LTS / kernel 5.15.0-105-generic x86_64
+  port       : 22022
+  credential : test / ********
+  credential : ubuntu / ********
+  credential : backup / ********
+  redirect   : {'port': 22022, 'target': 'network-g0001'}  (backend=sim: file, no real port forward)
+  cowrie log : /home/user/demo-run/sandbox/network/decoys/network-g0001/var/log/cowrie/cowrie.json
+  container  : not started (backend=sim); command recorded in docker_run.json
+$ mirage-rotate show system
+[system] system-g0001  generation 1  created 2026-12-15T15:34:25.853Z  backend=sim
+  account    : deploy-key uid=1762 shell=/usr/sbin/nologin locked=True sudo=False groups=none
+  account    : sys-check uid=1288 shell=/usr/sbin/nologin locked=True sudo=False groups=none
+  pool       : admin-service, deploy-key, sys-check (all names are watched, active or not)
+  passwd     : /home/user/demo-run/sandbox/system/etc/passwd  (backend=sim: sandbox file, no real user created)
+  accounts   : deploy-key, sys-check
+$ mirage-rotate show data
+[data] data-g0001  generation 1  created 2026-12-15T15:34:25.853Z  backend=sim
+  honeytoken : /srv/deploy/.aws/credentials  (aws)
+  audit key  : mirage_g0001
+  file       : /home/user/demo-run/sandbox/fs/srv/deploy/.aws/credentials  exists: yes  (backend=sim: inside sandbox)
+  watches    : ['mirage_g0001']  (backend=sim: no real auditctl)
+  content    : ********  (use --reveal)
+
+===== 3. manual rotation -> generation 2 =====
+$ mirage-rotate rotate --reason manual
+rotated network, system, software, data -> generation 2 (reason: manual)  backend=sim
+$ mirage-rotate status
+backend=sim  host=vm  role=edge_web
+generation: 2
+last rotation: rotate (manual) at 2026-12-15T15:34:26.484Z
+LAYER     DECOY ID        LIVE  MONITORED  RETIRING         SUMMARY
+network   network-g0002   yes   yes        -                port 2222, SSH-2.0-OpenSSH_8.4p1 Debian-5+deb11u3, host files-int-02
+system    system-g0002    yes   yes        -                accounts admin-service
+software  software-g0002  yes   yes        -                route /manage/login (network_appliance)
+data      data-g0002      yes   yes        -                file /srv/deploy/.ssh/id_backup (watch mirage_g0002)
+4 active decoys; events: 1 stored, 0 quarantined, 8 self-tests
+
+===== 4. OLD route /v1/management -> 404, but it still raises an alert =====
+$ curl -s -o /dev/null -w    HTTP %{http_code}\n http://127.0.0.1:8080/v1/management
+   HTTP 404
+   events.jsonl now has 2 event(s); newest:
+   {"layer": "software", "event_type": "admin_scan", "severity": "high", "technique_id": "T1595", "decoy_id": "software-g0001", "source_ip": "127.0.0.1", "route": "/v1/management", "retired": true}
+
+===== 5. NEW route /manage/login -> 200 =====
+$ curl -s -o /dev/null -w    HTTP %{http_code}\n http://127.0.0.1:8080/manage/login
+   HTTP 200
+   events.jsonl now has 3 event(s); newest:
+   {"layer": "software", "event_type": "admin_scan", "severity": "high", "technique_id": "T1595", "decoy_id": "software-g0002", "source_ip": "127.0.0.1", "route": "/manage/login", "retired": false}
+
+===== 6b. AFTER rotation: banner, accounts, honeytoken path =====
+$ mirage-rotate show network
+[network] network-g0002  generation 2  created 2026-12-15T15:34:26.456Z  backend=sim
+  ssh banner : SSH-2.0-OpenSSH_8.4p1 Debian-5+deb11u3
+  hostname   : files-int-02
+  fake OS    : Debian GNU/Linux 11 (bullseye) / kernel 5.10.0-32-amd64 x86_64
+  port       : 2222
+  credential : root / ********
+  credential : admin / ********
+  credential : test / ********
+  redirect   : {'port': 2222, 'target': 'network-g0002'}  (backend=sim: file, no real port forward)
+  cowrie log : /home/user/demo-run/sandbox/network/decoys/network-g0002/var/log/cowrie/cowrie.json
+  container  : not started (backend=sim); command recorded in docker_run.json
+$ mirage-rotate show system
+[system] system-g0002  generation 2  created 2026-12-15T15:34:26.456Z  backend=sim
+  account    : admin-service uid=1547 shell=/usr/sbin/nologin locked=True sudo=False groups=none
+  pool       : admin-service, deploy-key, sys-check (all names are watched, active or not)
+  passwd     : /home/user/demo-run/sandbox/system/etc/passwd  (backend=sim: sandbox file, no real user created)
+  accounts   : admin-service
+$ mirage-rotate show data
+[data] data-g0002  generation 2  created 2026-12-15T15:34:26.456Z  backend=sim
+  honeytoken : /srv/deploy/.ssh/id_backup  (ssh)
+  audit key  : mirage_g0002
+  file       : /home/user/demo-run/sandbox/fs/srv/deploy/.ssh/id_backup  exists: yes  (backend=sim: inside sandbox)
+  watches    : ['mirage_g0002']  (backend=sim: no real auditctl)
+  content    : ********  (use --reveal)
+
+   old honeytoken file: /home/user/demo-run/sandbox/fs/srv/deploy/.aws/credentials -> gone
+   new honeytoken file: /home/user/demo-run/sandbox/fs/srv/deploy/.ssh/id_backup -> exists
+   (backend=sim: the honeytoken files are real files inside /home/user/demo-run/sandbox/fs)
+
+===== alerts so far =====
+$ mirage-rotate events --tail 5
+3 events in /home/user/demo-run/logs/events.jsonl
+  2026-12-15T15:34:26.049Z high     software admin_scan        T1595 decoy=software-g0001 src=127.0.0.1 route=/v1/management retired=False
+  2026-12-15T15:34:26.679Z high     software admin_scan        T1595 decoy=software-g0001 src=127.0.0.1 route=/v1/management retired=True
+  2026-12-15T15:34:26.709Z high     software admin_scan        T1595 decoy=software-g0002 src=127.0.0.1 route=/manage/login retired=False
+
+===== 7. timer rotation: mirage-rotate run --interval 20 (stops after 2 rotations) =====
+$ mirage-rotate run --interval 20 --count 2
+timer started: every 20s (+ up to 5% random delay), next rotation in 20.6s  backend=sim
+[15:34:47] timer rotation -> generation 3 (network, system, software, data)  backend=sim
+[15:35:08] timer rotation -> generation 4 (network, system, software, data)  backend=sim
+$ mirage-rotate status
+backend=sim  host=vm  role=edge_web
+generation: 4
+last rotation: rotate (timer) at 2026-12-15T15:35:08.455Z
+LAYER     DECOY ID        LIVE  MONITORED  RETIRING         SUMMARY
+network   network-g0004   yes   yes        -                port 2200, SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.10, host web-dc1-03
+system    system-g0004    yes   yes        -                accounts admin-service
+software  software-g0004  yes   yes        -                route /console (corporate_sso)
+data      data-g0004      yes   yes        -                file /var/lib/jenkins/.aws/credentials (watch mirage_g0004)
+4 active decoys; events: 3 stored, 0 quarantined, 16 self-tests
+
+===== rotation log (logs/rotation.jsonl, no secrets) =====
+   2026-12-15T15:34:25.875Z init   ok=True generation=1 reason='init role=edge_web' backend=sim
+   2026-12-15T15:34:26.484Z rotate ok=True generation=2 reason='manual' backend=sim
+   2026-12-15T15:34:47.885Z rotate ok=True generation=3 reason='timer' backend=sim
+   2026-12-15T15:35:08.455Z rotate ok=True generation=4 reason='timer' backend=sim
+
+demo finished; files are in /home/user/demo-run

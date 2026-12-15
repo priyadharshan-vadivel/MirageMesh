@@ -134,7 +134,8 @@ class RotationEngine:
         out = {"backend": state["backend"], "host": state["host"], "role": state["role"],
                "generation": state["generation"], "pending": state["pending"],
                "last_rotation": state.get("last_rotation"), "layers": {}}
-        for l, ls in state["layers"].items():
+        for l in [x for x in LAYERS if x in state["layers"]]:
+            ls = state["layers"][l]
             b = self.backend[l]
             cur = b.current()
             out["layers"][l] = {

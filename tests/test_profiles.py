@@ -103,3 +103,17 @@ def test_redact_hides_generated_secrets():
     assert all(c["password"] == "********" for c in shown["credentials"])
     assert profiles.redact(data)["content"] == "********"
     assert net["credentials"][0]["password"] != "********"  # original untouched
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_software_login_page_template_changes_on_rotation(seed):
+    a = gen("software", 1, seed=seed)
+    b = gen("software", 2, previous=a, seed=seed + 50)
+    assert b["template"] != a["template"]
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_network_banner_changes_on_rotation(seed):
+    a = gen("network", 1, seed=seed)
+    b = gen("network", 2, previous=a, seed=seed + 7)
+    assert b["banner"] != a["banner"] and b["hostname"] != a["hostname"]
