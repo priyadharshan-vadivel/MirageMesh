@@ -1,0 +1,20 @@
+# ATT&CK-based decoy selection (section 8 of MIRAGE_MESH_PHASE2_BUILD.md)
+#
+# HONESTY NOTE: the weights below are OUR starting values, not official MITRE
+# figures. MITRE ATT&CK does not publish a likelihood per technique. The method
+# is inspired by Zambianco et al. (2025); it does not reproduce their algorithm.
+# Each role's weights must add up to 1. They will be tuned with live data.
+
+# Which techniques each decoy layer can detect (from the Phase I mapping)
+coverage:
+  network:  [T1046, T1059, T1078, T1105, T1110]
+  system:   [T1078, T1110, T1548]
+  software: [T1110, T1595]
+  data:     [T1552]
+
+default_budget: 2
+
+roles:
+  edge_web:      {T1595: 0.30, T1110: 0.30, T1046: 0.15, T1078: 0.10, T1059: 0.05, T1105: 0.05, T1548: 0.02, T1552: 0.03}
+  internal_data: {T1595: 0.02, T1110: 0.10, T1046: 0.05, T1078: 0.20, T1059: 0.05, T1105: 0.03, T1548: 0.25, T1552: 0.30}
+  ssh_bastion:   {T1595: 0.02, T1110: 0.30, T1046: 0.15, T1078: 0.25, T1059: 0.10, T1105: 0.05, T1548: 0.10, T1552: 0.03}

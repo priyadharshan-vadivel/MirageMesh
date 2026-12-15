@@ -140,6 +140,12 @@ if [ "${SKIP_TIMER:-0}" != "1" ]; then
   mr status
 fi
 
+step "10. ATT&CK-based selection by host role (M4); weights are our values, not MITRE's"
+SEL_BIN="$(dirname "$MR_BIN")/mirage-select"; [ -x "$SEL_BIN" ] || SEL_BIN="mirage-select"
+printf '$ mirage-select --role edge_web\n';      ( cd "$ROOT" && "$SEL_BIN" --role edge_web )
+printf '$ mirage-select --role internal_data\n'; ( cd "$ROOT" && "$SEL_BIN" --role internal_data )
+printf '$ mirage-select --role ssh_bastion\n';   ( cd "$ROOT" && "$SEL_BIN" --role ssh_bastion )
+
 step "self-tests never trigger: the collector ran through every rotation above"
 sleep 1
 echo "   critical rotations started by the trigger: $(grep -c ROTATED "$DEMO_HOME/watch.log") (expected 1)"

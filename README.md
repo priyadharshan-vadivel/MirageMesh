@@ -36,6 +36,7 @@ mirage-rotate run --interval 20              # timer rotation; Ctrl-C to stop
 mirage-rotate events --tail 10
 mirage-rotate watch &                        # M3: follow logs; Critical alert -> evidence -> rotate that layer
 mirage-rotate simulate-attack honeytoken     # M3: SIMULATED attacker read (sandbox audit record only)
+mirage-select --role edge_web [--budget 2] [--json]   # M4: ATT&CK-based layer choice
 ```
 
 `serve`, `events`, `watch` and `simulate-attack` are additions to the CLI in section 7.
@@ -57,6 +58,7 @@ mirage-rotate simulate-attack honeytoken     # M3: SIMULATED attacker read (sand
 | `mirage2/monitors.py` | Log follower (partial lines, log rotation) |
 | `mirage2/collector.py` | M3: follows Cowrie, auth.log, audit and web events; feeds pipeline and trigger |
 | `mirage2/rotation/triggers.py` | Timer (M2) and Critical-alert trigger with per-layer cooldown (M3) |
+| `mirage2/selector.py`, `config/roles.yaml` | M4: greedy ATT&CK coverage per host role (our weights, not MITRE's) |
 | `mirage2/evidence.py` | M3: evidence copy (profile + related events) before a Critical rotation |
 
 Files under the home folder:
