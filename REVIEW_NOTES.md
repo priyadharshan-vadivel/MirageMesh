@@ -32,6 +32,9 @@ pytest -q                 # expect: 442 passed (about 15 s)
 ./scripts/demo.sh         # full demo (about 50 s)
 ```
 
+**If `./scripts/demo.sh` says `Permission denied`:** some unzip tools drop the
+"executable" flag. Use `unzip` as shown above, or run `bash scripts/demo.sh`.
+
 **Do this the night before:**
 - Run all the steps once.
 - Activate the venv again in every new terminal: `. .venv/bin/activate`.
