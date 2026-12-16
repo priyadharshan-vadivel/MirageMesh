@@ -47,14 +47,14 @@ secEls.forEach((s) => io.observe(s));
 
 /* ================= presenter notes (wording from REVIEW_SCRIPT.txt) ================= */
 const NOTES = {
-  home: "This is Mirage Mesh Phase II. Phase I decoys were fixed, so an attacker could learn and avoid them. Phase II changes them automatically.",
+  home: "Phase I decoys were fixed, so an attacker could learn and avoid them. Phase II changes them automatically.",
   problem: "Fixed decoys can be avoided, and alerts alone do not stop an attacker. Phase I covered one host.",
-  architecture: "Four decoys feed one alert format. A Critical alert makes the rotation engine change that layer. The web decoy, rotation engine and alert checks are real. Cowrie, the accounts and auditd are simulated for now.",
-  rotation: "The new decoy and its monitoring start beside the old one and get tested. Only then does it take over. If any step fails, the old decoy stays.",
-  live: "Visit the decoy page: no real user needs it, so any visit raises an alert. Rotate: the decoys change. SIMULATED ATTACK: the system saves evidence and changes only that layer. Ten alerts cause only one rotation.",
-  selection: "Web servers and data servers get different decoys, based on MITRE ATT&CK. The weights are our own starting values, not official MITRE figures.",
-  results: "442 automated tests check our Phase II modules. The Phase I box is separate and shows its own results, including two we did not reproduce.",
-  status: "The web decoy, rotation engine and alert checks are real. Cowrie, the accounts and auditd are simulated for now. Next: containment, the real Linux version, multi-host support and live-traffic testing.",
+  architecture: "The web decoy, rotation engine and alert checks are real. Cowrie, the accounts and auditd are simulated.",
+  rotation: "The new decoy is monitored and tested before the old one is removed. If a step fails, the old decoy stays.",
+  live: "No real user needs the decoy page, so any visit raises an alert. The attack button is SIMULATED: evidence is saved and only the data layer changes, and repeat alerts within 300 seconds are merged.",
+  selection: "Web servers and data servers get different decoys, based on MITRE ATT&CK. The weights are our own starting values, and the selector only recommends: it is not connected to deployment yet.",
+  results: "442 automated tests check our Phase II modules. The Phase I box is separate, and its latency and throughput rows were not reproduced.",
+  status: "The web decoy, rotation engine and alert checks are real. Cowrie, the accounts and auditd are simulated, and containment, the real Linux backend, multi-host with Wazuh and live-traffic testing are planned.",
 };
 function updateNotes() {
   $("notesec").textContent = "Say: " + document.querySelector('#menu a[data-s="' + SECTIONS[cur] + '"]').textContent;
@@ -62,13 +62,38 @@ function updateNotes() {
 }
 
 /* ================= keyboard ================= */
+function toggleFullscreen() {
+  if (document.fullscreenElement) { document.exitFullscreen().then(syncFs, (e) => flashFs("Press F11", e)); return; }
+  try {
+    const p = document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen() : Promise.reject(new Error("not supported"));
+    Promise.resolve(p).then(syncFs, (e) => flashFs("Press F11", e));
+  } catch (e) { flashFs("Press F11", e); }
+}
+let fsTimer = null;
+function flashFs(msg, err) {
+  const b = $("fsbtn"); b.textContent = msg; b.classList.add("warn");
+  b.title = "The browser refused full screen" + (err && err.message ? ": " + err.message : "") + ". Press F11 instead.";
+  clearTimeout(fsTimer); fsTimer = setTimeout(syncFs, 4000);
+}
+function syncFs() {
+  const b = $("fsbtn"); b.classList.remove("warn");
+  b.textContent = document.fullscreenElement ? "Exit full screen (F)" : "Full screen (F)";
+  b.title = "Full screen (F)";
+}
+document.addEventListener("fullscreenchange", syncFs);
+$("fsbtn").addEventListener("click", toggleFullscreen);
+
+function setNotes(on) {
+  $("notes").classList.toggle("show", on);
+  document.body.classList.toggle("notes-open", on);
+}
 addEventListener("keydown", (ev) => {
-  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return;
+  const k = (ev.key || "").toLowerCase();
   if (ev.key === "ArrowRight") { ev.preventDefault(); go(cur + 1); }
   else if (ev.key === "ArrowLeft") { ev.preventDefault(); go(cur - 1); }
-  else if (ev.key === "f" || ev.key === "F") {
-    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
-  } else if (ev.key === "n" || ev.key === "N") $("notes").classList.toggle("show");
+  else if (k === "f" || ev.code === "KeyF") { ev.preventDefault(); toggleFullscreen(); }
+  else if (k === "n" || ev.code === "KeyN") setNotes(!$("notes").classList.contains("show"));
 });
 
 /* ================= 3 architecture ================= */
@@ -392,7 +417,7 @@ boot();
 tick(); setInterval(tick, 1000);
 setCurrent(0);
 if (location.hash && SECTIONS.includes(location.hash.slice(1))) jumpInstant(SECTIONS.indexOf(location.hash.slice(1)));
-if (new URLSearchParams(location.search).has("notes")) $("notes").classList.add("show");
+if (new URLSearchParams(location.search).has("notes")) setNotes(true);
 // test aid for screenshots: ?only=<section> shows one section on its own
 const onlySec = new URLSearchParams(location.search).get("only");
 if (SECTIONS.includes(onlySec)) { secEls.forEach((x) => { if (x.id !== onlySec) x.style.display = "none"; }); setCurrent(SECTIONS.indexOf(onlySec)); }

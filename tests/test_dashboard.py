@@ -359,3 +359,35 @@ def test_csp_allows_own_files_only(http):
     req = urllib.request.Request(f"http://127.0.0.1:{app.port}/", headers={"Host": f"127.0.0.1:{app.port}"})
     csp = urllib.request.urlopen(req).headers["Content-Security-Policy"]
     assert "script-src 'self'" in csp and "style-src 'self'" in csp and "http" not in csp
+
+
+# ---- presenter notes and full screen ------------------------------------------------
+def _notes():
+    js = (server.HERE / "app.js").read_text()
+    block = js[js.index("const NOTES = {"):js.index("};", js.index("const NOTES = {"))]
+    return dict(re.findall(r'(\w+): "([^"]+)"', block))
+
+
+def test_notes_are_short_and_honest():
+    n = _notes()
+    assert list(n) == ["home", "problem", "architecture", "rotation", "live", "selection", "results", "status"]
+    for k, v in n.items():
+        assert len(re.findall(r"[.!?](?:\s|$)", v)) <= 2, k              # 1 or 2 sentences
+    low = {k: v.lower() for k, v in n.items()}
+    assert "simulated" in low["architecture"] and "simulated" in low["live"] and "simulated" in low["status"]
+    assert "planned" in low["status"] and "not connected" in low["selection"]
+    risky = ("containment", "wazuh", "multi-host", "cowrie", "auditd", "accounts", "selector")
+    for k, v in low.items():                      # planned/simulated work is never called real
+        for sentence in re.split(r"(?<=[.!?])\s+", v):
+            if re.search(r"\breal\b", sentence) and any(w in sentence for w in risky):
+                assert any(w in sentence for w in ("simulated", "planned", "not ")), (k, sentence)
+    assert "442" in n["results"] and "not reproduced" in low["results"]
+
+
+def test_fullscreen_button_and_keys_wired():
+    html = (server.HERE / "index.html").read_text()
+    js = (server.HERE / "app.js").read_text()
+    css = (server.HERE / "style.css").read_text()
+    assert 'id="fsbtn"' in html and "Full screen" in html
+    assert 'k === "f"' in js and 'ev.code === "KeyF"' in js and "Press F11" in js
+    assert "notes-open" in css and "padding-right:var(--notes-w)" in css and "top:var(--menu-h)" in css   # side panel, not an overlay

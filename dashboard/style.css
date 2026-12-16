@@ -2,7 +2,7 @@
 :root {
   --bg:#0a1220; --bg2:#0d1829; --panel:#111e33; --line:#223653; --text:#eaf0f8; --dim:#a7b8cc;
   --teal:#2dd4bf; --teal-d:#0f3a3d; --slate:#8fa4c0; --amber:#f5a524; --red:#ef4444;
-  --menu-h:56px;
+  --menu-h:56px; --notes-w:290px;
 }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
@@ -198,10 +198,16 @@ tr.crit td { background:rgba(239,68,68,.12); }
 .cols3 .planned { border-style:dashed; }
 .thanks { font-size:clamp(34px,6vh,56px); font-weight:800; text-align:center; color:var(--teal); line-height:1.1; }
 
-/* ---- presenter box ---- */
-#notes { position:fixed; left:50%; bottom:18px; transform:translate(-50%,20px); width:min(900px,92vw); background:#06101c; border:2px solid var(--teal); border-radius:12px; padding:12px 18px; z-index:60; opacity:0; pointer-events:none; transition:opacity .25s,transform .25s; font-size:22px; }
-#notes.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
-#notes small { display:block; color:var(--teal); font-size:18px; font-weight:700; margin-bottom:2px; }
+/* ---- presenter notes: a narrow side panel below the menu; the page shrinks to make room ---- */
+#notes { position:fixed; top:var(--menu-h); right:0; bottom:0; width:var(--notes-w); background:#06101c; border-left:2px solid var(--teal); padding:16px 18px; z-index:45; transform:translateX(100%); visibility:hidden; transition:transform .25s ease,visibility 0s .25s; font-size:20px; line-height:1.4; overflow:auto; }
+#notes.show { transform:none; visibility:visible; transition:transform .25s ease; }
+#notes small { display:block; color:var(--teal); font-size:18px; font-weight:700; margin-bottom:6px; }
+body { transition:padding-right .25s ease; }
+body.notes-open { padding-right:var(--notes-w); }
+body.notes-open .conn { right:calc(var(--notes-w) + 14px); }
+.fsbtn { font-size:18px; padding:4px 14px; margin-left:8px; border-radius:8px; white-space:nowrap; border:2px solid var(--teal); background:transparent; color:var(--teal); }
+.fsbtn:hover { background:rgba(45,212,191,.12); border-color:var(--teal); }
+.fsbtn.warn { background:var(--teal); color:#04201d; }
 
 @media (max-width:1100px) {
   .arch, .res2, .versus { grid-template-columns:1fr; }
