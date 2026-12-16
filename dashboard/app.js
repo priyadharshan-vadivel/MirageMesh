@@ -318,68 +318,78 @@ $("rotplay").addEventListener("click", () => playRotation(0));
 $("rotfail").addEventListener("click", () => playRotation(2));
 
 /* ================= 5 live demo ================= */
-let prevIds = {};
+const LAYERS = ["network", "system", "software", "data"];
+const LCOL = { network: "var(--sky)", system: "var(--mint)", software: "var(--lemon)", data: "var(--pink)" };
+const rowCache = {};
+let prevIds = {}, shownAlerts = "", shownRot = "", lastGen = null;
+function setGen(v) {
+  const g = $("gen"), txt = String(v);
+  g.classList.toggle("nod", isNaN(+txt));
+  if (g.textContent === txt) return;
+  const bump = lastGen !== null && !isNaN(+txt) && !isNaN(+lastGen);   // the new number is in the page at once; only the entrance is animated
+  g.textContent = txt; lastGen = txt;
+  if (bump && !STILL) g.animate([{ transform: "translateY(40px) scale(.9)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 650, easing: "cubic-bezier(.2,1.25,.35,1)" });
+}
+function buildRow(layer, L, s, changed) {
+  const r = el("div", "lrow" + (changed && !STILL ? " hit" : "")); r.style.setProperty("--k", LCOL[layer]);
+  const nm = el("div", "lname", layer); nm.style.color = LCOL[layer];
+  const val = el("div", "lval"), tags = el("div", "ltags");
+  if (!L) val.append(nodata());
+  else {
+    val.append(el("div", "lid", L.decoy_id + " - " + L.label));
+    const ln = el("div", "lines"); for (const t of L.lines) ln.append(el("span", "lv", t)); val.append(ln);
+    const ch = (s.changes || {})[layer];
+    if (ch && ch.old && ch.new) {
+      const chg = el("div", "chg"); chg.append(el("span", "lid", "Changed in generation " + s.changes_generation + ":  "), el("span", "old", "old: " + ch.old));
+      val.append(chg);
+    }
+    for (const t of L.tags) tags.append(el("span", "chip " + t.kind, t.kind + ": " + t.name));
+  }
+  r.append(nm, val, tags);
+  if (changed) setTimeout(() => r.classList.remove("hit"), 1400);
+  return r;
+}
+function logLine(parts) { const d = el("div", "le"); for (const p of parts) d.append(p); return d; }
+function sp(cls, t) { return el("span", cls, t); }
 function renderLive(s) {
   $("backend").textContent = "backend=" + (s.backend || "sim");
   $("role").textContent = s.role ? "host role: " + s.role : "";
-  $("gen").textContent = s.has_state ? s.generation : "No data yet";
+  setGen(s.has_state ? s.generation : "No data yet");
   const lr = s.last_rotation;
   $("last").textContent = lr && lr.at ? "last change " + clock(lr.at) : "";
 
-  const cards = [];
-  for (const layer of ["network", "system", "software", "data"]) {
+  let changedAny = false;
+  const rows = [];
+  for (const layer of LAYERS) {
     const L = (s.layers || {})[layer];
-    const c = el("div", "card"); c.append(el("h3", null, layer));
-    if (!L) { c.append(nodata()); cards.push(c); continue; }
-    if (prevIds[layer] && prevIds[layer] !== L.decoy_id) { c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 3500); }
-    prevIds[layer] = L.decoy_id;
-    c.append(el("div", "id", L.decoy_id + " - " + L.label));
-    for (const t of L.lines) c.append(el("div", "ln", t));
-    const ch = (s.changes || {})[layer];
-    if (ch && ch.old && ch.new) {
-      const b = el("div", "change");
-      b.append(el("small", null, "Changed in generation " + s.changes_generation));
-      b.append(el("div", "o", "old: " + ch.old), el("div", "nw", "→ new: " + ch.new));
-      c.append(b);
-    }
-    const tg = el("div", "tags");
-    for (const t of L.tags) tg.append(el("span", "chip " + t.kind, t.kind + ": " + t.name));
-    c.append(tg);
-    cards.push(c);
+    const sig = JSON.stringify([L, (s.changes || {})[layer], s.changes_generation]);
+    const c = rowCache[layer];
+    if (c && c.sig === sig) { rows.push(c.el); continue; }          // unchanged rows keep their element, so no animation restarts
+    const changed = !!(L && prevIds[layer] && prevIds[layer] !== L.decoy_id);
+    if (L) prevIds[layer] = L.decoy_id;
+    const r = buildRow(layer, L, s, changed);
+    rowCache[layer] = { sig, el: r }; rows.push(r); changedAny = true;
   }
-  fill("cards", cards);
+  if (changedAny || !$("rows").children.length) fill("rows", rows);
 
   $("alertcount").textContent = s.event_count ? "(" + s.event_count + " stored)" : "";
-  if (!s.alerts || !s.alerts.length) fill("alerts", nodata());
-  else {
-    const tb = el("table"), hd = el("tr");
-    for (const h of ["time", "severity", "layer", "event", "ATT&CK", "decoy"]) hd.append(el("th", null, h));
-    tb.append(hd);
-    for (const a of s.alerts) {
-      const r = el("tr", a.severity === "critical" ? "crit" : "");
-      const sv = el("td", "nw1"); sv.append(el("span", "sev " + (["medium", "high", "critical"].includes(a.severity) ? a.severity : ""), a.severity || "?"));
-      r.append(el("td", "nw1", clock(a.time)), sv, el("td", "nw1", a.layer),
-        el("td", null, a.event_type + (a.route ? " " + a.route + (a.retired ? " (old page)" : "") : "")),
-        el("td", "nw1", a.technique), el("td", null, a.decoy_id));
-      tb.append(r);
-    }
-    fill("alerts", tb);
+  const asig = JSON.stringify(s.alerts || []);
+  if (asig !== shownAlerts) {
+    shownAlerts = asig;
+    if (!s.alerts || !s.alerts.length) fill("alerts", nodata());
+    else fill("alerts", s.alerts.map((a) => {
+      const crit = a.severity === "critical";
+      return logLine([sp("dim", clock(a.time) + "  "), sp(crit ? "c sev" : "sev", a.severity || "?"), sp(null, "  "),
+        sp("lay-" + a.layer, a.layer), sp(null, "  " + a.event_type + (a.route ? " " + a.route + (a.retired ? " (old page)" : "") : "") + "  " + a.technique + "  "), sp("dim", a.decoy_id)]);
+    }));
   }
   $("merged").textContent = s.merged || 0;
   $("evtotal").textContent = s.evidence_total || 0;
-  if (!s.rotations || !s.rotations.length) fill("rotations", nodata());
-  else {
-    const tb = el("table"), hd = el("tr");
-    for (const h of ["time", "gen", "what", "reason"]) hd.append(el("th", null, h));
-    tb.append(hd);
-    for (const r of s.rotations) {
-      const tr = el("tr");
-      tr.append(el("td", "nw1", clock(r.time)), el("td", "nw1", r.generation),
-        el("td", null, (r.action === "init" ? "init" : (r.layers || []).join(", ")) + (r.ok === false ? " FAILED" : "")),
-        el("td", null, (r.reason || "").replace(/ event=.*/, "")));
-      tb.append(tr);
-    }
-    fill("rotations", tb);
+  const rsig = JSON.stringify(s.rotations || []);
+  if (rsig !== shownRot) {
+    shownRot = rsig;
+    if (!s.rotations || !s.rotations.length) fill("rotations", nodata());
+    else fill("rotations", s.rotations.map((r) => logLine([sp("dim", clock(r.time) + "  "), sp("m", "gen " + r.generation), sp(null, "  " + (r.action === "init" ? "init" : (r.layers || []).join(", ")) + (r.ok === false ? " FAILED" : "") + "  "), sp("dim", (r.reason || "").replace(/ event=.*/, ""))])));
   }
   liveState = s;
   renderResultsLive();

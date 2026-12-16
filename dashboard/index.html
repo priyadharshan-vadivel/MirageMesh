@@ -8,7 +8,7 @@
 </head>
 <body>
 <nav id="menu" aria-label="Sections">
-  <div class="brand"><span class="s">$</span> <span class="m">mirage</span> <span class="s">rotate</span><span class="p">()</span></div>
+  <div class="brandwrap"><div class="brand"><span class="s">$</span> <span class="m">mirage</span> <span class="s">rotate</span><span class="p">()</span></div><div class="conn" id="conn">connecting...</div></div>
   <div class="links">
     <a href="#home" data-s="home">home</a>
     <a href="#problem" data-s="problem">problem</a>
@@ -144,27 +144,25 @@
 
 <!-- 5 LIVE -->
 <section class="slide live" id="live">
-  <div class="livehead">
-    <h2>Live demo</h2>
-    <span class="chip backend" id="backend">backend=sim</span>
-    <span class="dim" id="role"></span>
-    <div class="gen"><span>current generation</span><b id="gen">No data yet</b><span id="last"></span></div>
-  </div>
-  <div class="bar">
-    <button data-act="visit">Visit decoy page</button>
-    <button data-act="rotate">Rotate decoys now</button>
-    <button data-act="attack" class="atk">SIMULATED ATTACK</button>
-    <button data-act="reset" class="rst">Reset demo</button>
+  <div class="lcol">
+    <div class="cmd"><span class="s">$</span> <span class="m">status</span> <span class="dim">Live demo</span></div>
+    <div class="meta"><span class="chip backend" id="backend">backend=sim</span> <span class="dim" id="role"></span></div>
+    <div class="gen" id="gen">No data yet</div>
+    <div class="note">current generation<br><span id="last"></span></div>
+    <div class="btns">
+      <button data-act="visit">Visit decoy page</button>
+      <button data-act="rotate">Rotate decoys now</button>
+      <button data-act="attack" class="hot">SIMULATED ATTACK</button>
+      <button data-act="reset" class="rst">Reset demo</button>
+    </div>
     <div id="result" class="result" role="status"></div>
   </div>
-  <div class="cards" id="cards"></div>
-  <div class="bottom">
-    <div class="panel"><h3>Live alerts <span class="dim" id="alertcount"></span></h3><div class="scroll" id="alerts"></div></div>
-    <div class="panel">
-      <h3>Rotation history</h3>
-      <div class="merged">Critical alerts merged by cooldown: <b id="merged">0</b> &middot; Evidence saved: <b id="evtotal">0</b></div>
-      <div class="scroll" id="rotations"></div>
-    </div>
+  <div id="rows"></div>
+  <div class="logs">
+    <div><div class="note">Live alerts <span id="alertcount"></span></div><div class="log" id="alerts"></div></div>
+    <div><div class="note">Rotation history</div>
+      <div class="note stat">Critical alerts merged by cooldown: <b id="merged">0</b> &middot; Evidence saved: <b id="evtotal">0</b></div>
+      <div class="log" id="rotations"></div></div>
   </div>
 </section>
 
@@ -194,7 +192,6 @@
 </section>
 
 <div id="notes" role="note"><small id="notesec"></small><span id="notestext"></span></div>
-<div class="conn" id="conn">connecting...</div>
 <script src="/app.js"></script>
 </body>
 </html>
