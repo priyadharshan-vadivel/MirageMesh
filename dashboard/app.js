@@ -227,45 +227,119 @@ function showNode(id) {
   box.append(dl);
   fill("nodeinfo", box);
 }
+/* ---- the flow diagram (layout and glow copied from mirage-style.html), built here so every box can be clicked ---- */
+const NS = "http://www.w3.org/2000/svg";
+function S(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.append(e);
+  return e;
+}
+const svgEl = $("archsvg");
+const defs = S("defs", {}, svgEl);
+const pat = S("pattern", { id: "hatch", width: 9, height: 9, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+S("path", { d: "M0 0V9", stroke: "#fff", "stroke-opacity": ".2", "stroke-width": 3 }, pat);
+const rgd = S("radialGradient", { id: "sparkg" }, defs);
+[["0", "#fff3e8", 1], [".25", "#ffb08d", 1], [".6", "#ff7b57", .45], ["1", "#ff7b57", 0]].forEach(([o, c, op]) => S("stop", { offset: o, "stop-color": c, "stop-opacity": op }, rgd));
+const gEdges = S("g", {}, svgEl), gNodes = S("g", {}, svgEl);
+const EDGE = {};
+function edge(id, d, col, dashed) {
+  const p = S("path", { id, d, fill: "none", "stroke-width": dashed ? 2 : 3 }, gEdges);
+  p.style.stroke = col; if (dashed) p.setAttribute("stroke-dasharray", "6 7");
+  EDGE[id] = p; return p;
+}
+const LY = [["network", "Cowrie SSH", 8, "s", "var(--sky)"], ["system", "decoy accounts", 104, "s", "var(--mint)"], ["software", "Flask page", 200, "b", "var(--lemon)"], ["data", "auditd: simulated", 296, "b", "var(--pink)"]];
+LY.forEach(([id, sub, y, k, col], i) => {
+  const m = y + 36;
+  edge("a" + i, "M250 236C290 236 290 " + m + " 330 " + m, col);
+  edge("b" + i, "M570 " + m + "C610 " + m + " 600 216 650 216", col);
+});
+edge("e-sel", "M135 100V199", "var(--dim)", true);
+edge("e-multi", "M60 446V274", "var(--dim)", true);
+edge("e-wazuh", "M760 116V185", "var(--dim)", true);
+edge("e-cont", "M1075 446V370", "var(--dim)", true);
+edge("c0", "M870 216C910 216 910 178 950 178", "var(--ink)");
+edge("c1", "M1075 206V232", "var(--ink)");
+edge("c2", "M1075 288V314", "var(--coral)");
+edge("c3", "M950 342H930Q915 342 915 357V414Q915 430 899 430H206Q190 430 190 414V274", "var(--coral)");
+["not", "connected", "yet"].forEach((w, i) => S("text", { class: "sm", x: 148, y: 128 + i * 24 }, gEdges, w));
+S("text", { x: 345, y: 466, class: "crit" }, gEdges, "critical: change only that layer");
+// id, label, sub label, x, y, w, h, kind (b built, s simulated, p planned), colour
+const BOXES = [
+  ["selector", "Selector", "", 20, 40, 230, 60, "b", "var(--ink)"],
+  ["engine", "Rotation engine", "", 20, 199, 230, 74, "b", "var(--peach)"],
+  ["multihost", "Multi-host", "", 20, 446, 230, 50, "p", "var(--dim)"],
+  ...LY.map(([id, sub, y, k, col]) => [id, id.charAt(0).toUpperCase() + id.slice(1), sub, 330, y, 240, 72, k, col]),
+  ["wazuh", "Wazuh", "", 650, 60, 220, 56, "p", "var(--dim)"],
+  ["alert", "13-field alert", "", 650, 185, 220, 62, "b", "var(--ink)"],
+  ["validate", "Validate", "", 950, 150, 250, 56, "b", "var(--ink)"],
+  ["store", "Store", "", 950, 232, 250, 56, "b", "var(--ink)"],
+  ["trigger", "Critical trigger", "", 950, 314, 250, 56, "b", "var(--coral)"],
+  ["containment", "Containment", "", 950, 446, 250, 50, "p", "var(--dim)"],
+];
+for (const [id, label, sub, x, y, w, hh, k, col] of BOXES) {
+  const g = S("g", { id: "n-" + id, class: "node " + (k === "b" ? "built" : k === "s" ? "sim" : "plan"), "data-id": id, tabindex: 0, role: "button", "aria-label": label }, gNodes);
+  const r = S("rect", { x, y, width: w, height: hh, rx: 14, "stroke-width": 2.5 }, g);
+  r.style.stroke = col; r.style.fill = k === "b" ? col : "var(--bg2)";
+  if (k === "p") r.setAttribute("stroke-dasharray", "8 7");
+  if (k === "s") S("rect", { x, y, width: w, height: hh, rx: 14, fill: "url(#hatch)" }, g);
+  const t1 = S("text", { x: x + w / 2, y: sub ? y + 31 : y + hh / 2 + 8, "text-anchor": "middle", class: "t1" }, g, label);
+  if (k !== "b") t1.style.fill = col;
+  if (sub) { const t2 = S("text", { x: x + w / 2, y: y + 58, "text-anchor": "middle", class: "sm" }, g, sub); if (k === "b") t2.style.fill = "#3a3340"; }
+}
+S("circle", { id: "spark", r: 46, fill: "url(#sparkg)", opacity: 0 }, svgEl);
+
 document.querySelectorAll(".node").forEach((g) => {
   g.addEventListener("click", () => { stopFlow(); showNode(g.dataset.id); });
   g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stopFlow(); showNode(g.dataset.id); } });
 });
 
+// the glowing attack: a spark runs along each line and the box it reaches swells
 const FLOW = [
-  { nodes: ["n-data"], edges: [], cap: "1. An attacker reads the honeytoken file. In this demo the attacker is simulated." },
-  { nodes: ["n-data", "n-alert"], edges: ["e-layers-alert"], cap: "2. The decoy writes a 13-field alert." },
-  { nodes: ["n-alert", "n-validate"], edges: ["e-alert-val"], cap: "3. Validate: bad or password-like fields are rejected and quarantined." },
-  { nodes: ["n-validate", "n-store"], edges: ["e-val-store"], cap: "4. Store: the alert is saved as one JSON line and flushed to disk." },
-  { nodes: ["n-store", "n-trigger"], edges: ["e-store-trig"], crit: true, cap: "5. Critical trigger: evidence is saved first." },
-  { nodes: ["n-trigger", "n-engine"], edges: ["e-back"], crit: true, cap: "6. The rotation engine changes only the attacked layer (data)." },
-  { nodes: ["n-engine", "n-data"], edges: ["e-eng-layers"], cap: "7. A new honeytoken file goes live. The old path becomes a tripwire." },
+  { cap: "1. An attacker reads the honeytoken file. In this demo the attacker is simulated.", start: ["data"], edge: "b3", end: null, ms: 800 },
+  { cap: "2. The decoy writes a 13-field alert.", start: ["alert"], edge: "c0", end: "validate", ms: 500 },
+  { cap: "3. Validate: bad or password-like fields are rejected and quarantined.", start: ["validate"], edge: "c1", end: "store", ms: 450 },
+  { cap: "4. Store: the alert is saved as one JSON line and flushed to disk.", start: ["store"], edge: "c2", end: "trigger", ms: 450 },
+  { cap: "5. Critical trigger: evidence is saved first.", start: ["trigger"], edge: "c3", end: "engine", ms: 1500 },
+  { cap: "6. The rotation engine changes only the attacked layer (data).", start: ["engine"], edge: "a3", end: "data", ms: 700 },
+  { cap: "7. A new honeytoken file goes live. The old path becomes a tripwire.", start: ["data"], edge: null, end: null, ms: 0 },
 ];
-let flowTimer = null, flowIdx = -1;
-function clearFlow() {
-  document.querySelectorAll(".node.on, .edge.on").forEach((x) => x.classList.remove("on", "crit"));
+let flowTok = 0, flowRun = false;
+const wait = (ms) => new Promise((r) => setTimeout(r, STILL ? 0 : ms));
+const pulse = (id) => { const n = $("n-" + id); if (n && !STILL) n.animate([{ transform: "scale(1)" }, { transform: "scale(1.09)" }, { transform: "scale(1)" }], { duration: 520, easing: "ease-out" }); };
+function runPath(p, ms, tok) {
+  return new Promise((res) => {
+    if (STILL) return res();
+    const o = $("spark"), L = p.getTotalLength(), t0 = performance.now();
+    o.setAttribute("opacity", 1); p.classList.add("lit");
+    (function f(t) {
+      if (tok !== flowTok) { o.setAttribute("opacity", 0); p.classList.remove("lit"); return res(); }
+      const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k), q = p.getPointAtLength(L * e);
+      o.setAttribute("cx", q.x); o.setAttribute("cy", q.y);
+      if (k < 1) requestAnimationFrame(f); else { p.classList.remove("lit"); res(); }
+    })(t0);
+  });
 }
-function flowStep(i) {
-  clearFlow();
-  const s = FLOW[i];
-  s.nodes.forEach((id) => { const n = $(id); n.classList.add("on"); if (s.crit) n.classList.add("crit"); });
-  s.edges.forEach((id) => { const e = $(id); e.classList.add("on"); if (s.crit) e.classList.add("crit"); });
-  $("flowcap").textContent = s.cap;
-  flowIdx = i;
+function endFlow() {
+  flowRun = false; $("spark").setAttribute("opacity", 0); $("playflow").textContent = "Play attack flow";
+  document.querySelectorAll("#archsvg path.lit").forEach((p) => p.classList.remove("lit"));
 }
-function stopFlow() {
-  if (flowTimer) { clearInterval(flowTimer); flowTimer = null; }
-  $("playflow").textContent = "Play attack flow";
-}
-function playFlow() {
-  if (flowTimer) { stopFlow(); clearFlow(); $("flowcap").textContent = "Stopped. Click any box for details, or play the attack flow."; return; }
-  $("playflow").textContent = "Stop";
-  fill("nodeinfo", []);
-  flowStep(0);
-  flowTimer = setInterval(() => {
-    if (flowIdx + 1 >= FLOW.length) { stopFlow(); setTimeout(() => { if (!flowTimer) clearFlow(); }, 2500); return; }
-    flowStep(flowIdx + 1);
-  }, 2200);
+function stopFlow() { if (flowRun) { flowTok++; endFlow(); } }
+async function playFlow() {
+  if (flowRun) { stopFlow(); $("flowcap").textContent = "Stopped. Click any box for details, or play the attack flow."; return; }
+  flowRun = true; const tok = ++flowTok; $("playflow").textContent = "Stop"; fill("nodeinfo", []);
+  for (let i = 0; i < FLOW.length; i++) {
+    const s = FLOW[i];
+    $("flowcap").textContent = s.cap; s.start.forEach(pulse);
+    if (i === 0) await wait(500);
+    if (tok !== flowTok) return;
+    if (s.edge) await runPath(EDGE[s.edge], s.ms, tok);
+    if (tok !== flowTok) return;
+    if (s.end) pulse(s.end);
+    if (i === FLOW.length - 1) { await wait(300); pulse("data"); }
+  }
+  if (tok === flowTok) endFlow();
 }
 $("playflow").addEventListener("click", playFlow);
 
