@@ -57,7 +57,8 @@ const NOTES = {
   status: "The web decoy, rotation engine and alert checks are real. Cowrie, the accounts and auditd are simulated, and containment, the real Linux backend, multi-host with Wazuh and live-traffic testing are planned.",
 };
 function updateNotes() {
-  $("notesec").textContent = "Say: " + document.querySelector('#menu a[data-s="' + SECTIONS[cur] + '"]').textContent;
+  const nm = document.querySelector('#menu a[data-s="' + SECTIONS[cur] + '"]').textContent;
+  $("notesec").textContent = "Say: " + nm.charAt(0).toUpperCase() + nm.slice(1);
   $("notestext").textContent = NOTES[SECTIONS[cur]];
 }
 
@@ -95,6 +96,90 @@ addEventListener("keydown", (ev) => {
   else if (k === "f" || ev.code === "KeyF") { ev.preventDefault(); toggleFullscreen(); }
   else if (k === "n" || ev.code === "KeyN") setNotes(!$("notes").classList.contains("show"));
 });
+
+/* ================= look: page grain and the folder artwork (copied from mirage-style.html) ================= */
+const STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function pageGrain() {
+  const c = document.createElement("canvas"); c.width = c.height = 240;
+  const x = c.getContext("2d"), d = x.createImageData(240, 240);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() < .5 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = Math.random() * 26; }
+  x.putImageData(d, 0, 0);
+  document.documentElement.style.setProperty("--grain", "url(" + c.toDataURL() + ")");
+})();
+function grain(x, a) {
+  const d = x.getImageData(0, 0, 760, 680), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const n = (Math.random() - .5) * a; p[i] += n; p[i + 1] += n; p[i + 2] += n; p[i + 3] *= .78 + Math.random() * .3; }
+  x.putImageData(d, 0, 0);
+}
+function drawGlow(cv) {
+  const x = cv.getContext("2d"), cx = 380, cy = 315;
+  const rg = (r, sy, st) => { x.save(); x.translate(cx, cy); x.scale(1, sy); const g = x.createRadialGradient(0, 0, 0, 0, 0, r); st.forEach((s) => g.addColorStop(...s)); x.fillStyle = g; x.fillRect(-380, -500, 760, 1000); x.restore(); };
+  rg(370, .86, [[0, "rgba(255,123,87,.95)"], [.45, "rgba(226,84,58,.72)"], [.78, "rgba(120,38,40,.35)"], [1, "rgba(60,20,30,0)"]]);
+  x.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 90; i++) { const a = -Math.PI * (.04 + .92 * Math.random()), l = 150 + Math.random() * 190, g = x.createLinearGradient(cx, cy, cx + Math.cos(a) * l, cy + Math.sin(a) * l); g.addColorStop(0, "rgba(255,225,200,.5)"); g.addColorStop(1, "rgba(255,150,110,0)"); x.strokeStyle = g; x.lineWidth = .6 + Math.random() * 1.6; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); x.stroke(); }
+  rg(230, .5, [[0, "rgba(255,250,240,1)"], [.35, "rgba(255,214,180,.8)"], [1, "rgba(255,140,100,0)"]]);
+  x.globalCompositeOperation = "source-over"; x.fillStyle = "#7d90ee"; x.beginPath(); x.roundRect(150, 272, 190, 90, 24); x.fill(); x.beginPath(); x.roundRect(150, 312, 460, 220, 24); x.fill();
+  x.globalCompositeOperation = "lighter"; rg(250, .22, [[0, "rgba(255,250,240,1)"], [.5, "rgba(255,220,190,.6)"], [1, "rgba(255,160,120,0)"]]); x.globalCompositeOperation = "source-over"; grain(x, 95);
+}
+function drawFolder(cv) {
+  const x = cv.getContext("2d"); x.shadowColor = "rgba(80,100,240,.55)"; x.shadowBlur = 46;
+  const g = x.createLinearGradient(0, 330, 0, 630); g.addColorStop(0, "#dfe4ff"); g.addColorStop(.16, "#a9b8fb"); g.addColorStop(.6, "#8396f2"); g.addColorStop(1, "#5467d6"); x.fillStyle = g;
+  x.beginPath(); x.moveTo(140, 356); x.quadraticCurveTo(138, 332, 164, 332); x.lineTo(596, 332); x.quadraticCurveTo(622, 332, 620, 356); x.lineTo(604, 604); x.quadraticCurveTo(602, 630, 576, 630); x.lineTo(184, 630); x.quadraticCurveTo(158, 630, 156, 604); x.closePath(); x.fill();
+  x.shadowBlur = 0; x.strokeStyle = "rgba(255,255,255,.95)"; x.lineWidth = 4; x.lineCap = "round"; x.beginPath(); x.moveTo(176, 343); x.lineTo(584, 343); x.stroke(); grain(x, 62);
+}
+// four decoy tiles in the sample's positions, colours = layer colours
+const TILES = [
+  { l: "20%", t: "20%", r: "-9deg", c: "var(--sky)", txt: ">_", name: ["ssh server", "backup host"] },
+  { l: "37%", t: "5%", r: "4deg", c: "var(--mint)", txt: "id", name: ["account", "new account"] },
+  { l: "55%", t: "9%", r: "-3deg", c: "var(--lemon)", txt: "</>", name: ["admin page", "login portal"] },
+  { l: "70%", t: "23%", r: "10deg", c: "var(--pink)", txt: "key", name: ["credentials", "new key file"] },
+];
+function makeTile(spec, i, pos) {
+  const t = el("div", "tile"); t.style.left = pos.l; t.style.top = pos.t; t.style.setProperty("--r", spec.r); t.dataset.r = spec.r; t.style.background = spec.c;
+  t.append(document.createTextNode(spec.txt), el("small", null, spec.name[0]));
+  return t;
+}
+function makeArt(host, withTiles, cfg) {
+  host.replaceChildren();
+  const glow = el("canvas", "glow"); glow.width = 760; glow.height = 680;
+  const folder = el("canvas", "folder"); folder.width = 760; folder.height = 680;
+  host.append(glow);
+  const tiles = withTiles.map((spec, i) => { const t = makeTile(spec, i, cfg && cfg.pos ? cfg.pos[i] : spec); host.append(t); return t; });
+  host.append(folder);
+  drawGlow(glow); drawFolder(folder);
+  return { host, glow, folder, tiles };
+}
+// the glow and the floating tiles only move while their picture is on screen
+const artIO = new IntersectionObserver((es) => es.forEach((e) => {
+  e.target.classList.toggle("off", !e.isIntersecting);
+  (e.target._floats || []).forEach((a) => (e.isIntersecting ? a.play() : a.pause()));
+}));
+const tf = (t, dx, dy, s) => "rotate(" + t.dataset.r + ") translate(" + dx + "px," + dy + "px) scale(" + s + ")";
+
+/* ---- home folder: Play rotation (the sample's animation, with its easing) ---- */
+const homeArt = makeArt($("homeart"), TILES);
+{
+  const A = homeArt, lab = el("div", "lab"); lab.append(el("span", null, "decoys"), el("span", null, "illustration"));
+  const btn = el("button", "abtn", "Play rotation"); btn.type = "button"; btn.id = "swap";
+  A.host.append(lab, btn);
+  A.host._floats = STILL ? [] : A.tiles.map((t, i) => t.animate([{ translate: "0 0" }, { translate: "0 -12px" }, { translate: "0 0" }], { duration: 3600 + i * 500, iterations: Infinity, easing: "ease-in-out" }));
+  artIO.observe(A.host);
+  let side = 0;
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    if (!STILL) {
+      await Promise.all(A.tiles.map((t, i) => t.animate([{ transform: tf(t, 0, 0, 1), opacity: 1 }, { transform: tf(t, (1.5 - i) * 70, 230, .5), opacity: 1 }], { duration: 620, delay: i * 70, easing: "cubic-bezier(.6,0,.8,.3)", fill: "forwards" }).finished));
+      A.glow.animate([{ scale: "1", filter: "brightness(1)" }, { scale: "1.14", filter: "brightness(1.5)" }, { scale: "1", filter: "brightness(1)" }], { duration: 900, easing: "ease-out" });
+    }
+    side = 1 - side;
+    A.tiles.forEach((t, i) => {
+      t.querySelector("small").textContent = TILES[i].name[side];
+      t.getAnimations().filter((a) => a.effect.getTiming().fill === "forwards").forEach((a) => a.cancel());
+      if (!STILL) t.animate([{ transform: tf(t, (1.5 - i) * 70, 230, .5) }, { transform: tf(t, 0, 0, 1) }], { duration: 900, delay: i * 80, easing: "cubic-bezier(.2,1.3,.35,1)", fill: "backwards" });
+    });
+    setTimeout(() => { btn.disabled = false; }, 1100);
+  });
+}
 
 /* ================= 3 architecture ================= */
 const NODES = {
