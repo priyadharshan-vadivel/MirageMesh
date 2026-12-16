@@ -37,13 +37,13 @@
 <!-- 2 PROBLEM -->
 <section class="slide" id="problem">
   <div class="reveal"><div class="kicker">The problem</div><h2>Why decoys alone are not enough</h2></div>
-  <div class="three reveal">
-    <div class="panel"><b>1. Fixed decoys can be spotted</b>If a decoy never changes, an attacker can learn it and avoid it.</div>
-    <div class="panel"><b>2. Alerts do not stop anyone</b>An alert tells us about the attack. The attacker keeps going.</div>
-    <div class="panel"><b>3. Phase I covered one host</b>Real networks have many hosts.</div>
+  <div class="plist reveal">
+    <div class="prow"><b>1. Fixed decoys can be spotted</b><span>If a decoy never changes, an attacker can learn it and avoid it.</span></div>
+    <div class="prow"><b>2. Alerts do not stop anyone</b><span>An alert tells us about the attack. The attacker keeps going.</span></div>
+    <div class="prow"><b>3. Phase I covered one host</b><span>Real networks have many hosts.</span></div>
   </div>
   <div class="versus reveal">
-    <div class="panel">
+    <div class="vcol">
       <h3>Phase I</h3>
       <ul>
         <li><span>Four decoy layers on one host</span><span class="chip built">BUILT</span></li>
@@ -53,7 +53,7 @@
         <li><span>One host only</span><span class="chip lim">1 HOST</span></li>
       </ul>
     </div>
-    <div class="panel p2">
+    <div class="vcol p2">
       <h3>Phase II</h3>
       <ul>
         <li><span>Decoys rotate on a timer and after a Critical alert</span><span class="chip built">BUILT</span></li>
@@ -84,17 +84,22 @@
 
 <!-- 4 ROTATION -->
 <section class="slide" id="rotation">
-  <div class="reveal"><div class="kicker">How rotation works</div><h2>Make before break</h2></div>
-  <div class="banner reveal">The new decoy is monitored before the old one is removed. If a step fails, the old decoy stays.</div>
-  <div class="steps reveal" id="steps"></div>
-  <div class="stage reveal">
-    <div class="decoybox live" id="boxold"><h3>Old decoy</h3><div class="st" id="stold">Live and monitored</div></div>
-    <div class="decoybox" id="boxnew"><h3>New decoy</h3><div class="st" id="stnew">Not created yet</div></div>
-  </div>
-  <div class="row reveal">
-    <button class="primary" id="rotplay">Play rotation</button>
-    <button id="rotfail">Play with a failure at step 2</button>
-    <span class="dim" id="rotcap" aria-live="polite">An illustration of the steps in <code>mirage2/rotation/engine.py</code>. Live data is in the next section.</span>
+  <div class="rot">
+    <div class="rleft">
+      <div class="reveal"><div class="kicker">How rotation works</div><h2>Make before break</h2></div>
+      <div class="banner reveal">The new decoy is monitored before the old one is removed. If a step fails, the old decoy stays.</div>
+      <div class="steps reveal" id="steps"></div>
+      <div class="drows reveal">
+        <div class="drow live" id="boxold"><b>Old decoy</b><span class="st" id="stold">Live and monitored</span></div>
+        <div class="drow" id="boxnew"><b>New decoy</b><span class="st" id="stnew">Not created yet</span></div>
+      </div>
+      <div class="row reveal">
+        <button class="hot" id="rotplay">Play rotation</button>
+        <button id="rotfail">Play with a failure at step 2</button>
+      </div>
+      <div class="note rotcap" id="rotcap" aria-live="polite">An illustration of the steps in <code>mirage2/rotation/engine.py</code>. Live data is in the next section.</div>
+    </div>
+    <div class="art" id="rotart"></div>
   </div>
 </section>
 
@@ -127,17 +132,15 @@
   <div class="reveal"><div class="kicker">Decoy selection</div><h2>Which decoys fit which host</h2>
     <p class="lead">The selector is built and tested. It only recommends decoys today. It is not connected to deployment yet.</p></div>
   <div class="roles reveal" id="roles"></div>
-  <div class="panel bars reveal" id="bars"><span class="nodata">No data yet</span></div>
-  <div class="note reveal">Weights are our own starting values, not official MITRE figures.</div>
+  <div class="bars reveal" id="bars"><span class="nodata">No data yet</span></div>
+  <div class="foot reveal">Weights are our own starting values, not official MITRE figures.</div>
 </section>
 
 <!-- 7 RESULTS -->
 <section class="slide" id="results">
   <div class="reveal"><div class="kicker">Results</div><h2>What the saved files show</h2></div>
   <div class="numbers reveal" id="numbers"></div>
-  <div class="res2 reveal">
-    <div class="panel p1"><h3>Phase I results</h3><div id="phase1"></div></div>
-  </div>
+  <div class="p1 reveal"><h3>Phase I results</h3><div id="phase1"></div></div>
 </section>
 
 <!-- 8 STATUS -->

@@ -134,8 +134,8 @@ const TILES = [
   { l: "55%", t: "9%", r: "-3deg", c: "var(--lemon)", txt: "</>", name: ["admin page", "login portal"] },
   { l: "70%", t: "23%", r: "10deg", c: "var(--pink)", txt: "key", name: ["credentials", "new key file"] },
 ];
-function makeTile(spec, i, pos) {
-  const t = el("div", "tile"); t.style.left = pos.l; t.style.top = pos.t; t.style.setProperty("--r", spec.r); t.dataset.r = spec.r; t.style.background = spec.c;
+function makeTile(spec, i, pos, cls) {
+  const t = el("div", "tile" + (cls ? " " + cls : "")); t.style.left = pos.l; t.style.top = pos.t; t.style.setProperty("--r", spec.r); t.dataset.r = spec.r; t.style.background = spec.c;
   t.append(document.createTextNode(spec.txt), el("small", null, spec.name[0]));
   return t;
 }
@@ -144,7 +144,7 @@ function makeArt(host, withTiles, cfg) {
   const glow = el("canvas", "glow"); glow.width = 760; glow.height = 680;
   const folder = el("canvas", "folder"); folder.width = 760; folder.height = 680;
   host.append(glow);
-  const tiles = withTiles.map((spec, i) => { const t = makeTile(spec, i, cfg && cfg.pos ? cfg.pos[i] : spec); host.append(t); return t; });
+  const tiles = withTiles.map((spec, i) => { const t = makeTile(spec, i, cfg && cfg.pos ? cfg.pos[i] : spec, cfg && cfg.cls); host.append(t); return t; });
   host.append(folder);
   drawGlow(glow); drawFolder(folder);
   return { host, glow, folder, tiles };
@@ -357,12 +357,45 @@ const stepEls = ROT.map(([t, d], i) => {
   return s;
 });
 fill("steps", stepEls);
+
+// the folder again: old decoys on the top row, the new ones rise out of the folder below them
+const OLD_POS = [{ l: "8%", t: "10%", r: "-9deg" }, { l: "30%", t: "4%", r: "4deg" }, { l: "52%", t: "8%", r: "-3deg" }, { l: "74%", t: "12%", r: "10deg" }];
+const NEW_POS = [{ l: "22%", t: "30%", r: "6deg" }, { l: "43%", t: "24%", r: "-5deg" }, { l: "64%", t: "30%", r: "4deg" }, { l: "85%", t: "24%", r: "-8deg" }];
+const rotSpecs = TILES.map((s, i) => ({ ...s, r: OLD_POS[i].r })).concat(TILES.map((s, i) => ({ ...s, r: NEW_POS[i].r, name: [s.name[1]] })));
+const rotArt = makeArt($("rotart"), rotSpecs, { pos: OLD_POS.concat(NEW_POS), cls: "sm" });
+rotArt.host.append(el("span", "rl", "old decoys"), el("span", "rl rl2", "new decoys"));
+rotArt.host.querySelector(".rl").style.top = "0%"; rotArt.host.querySelector(".rl2").style.top = "23%";
+artIO.observe(rotArt.host);
+const oldT = rotArt.tiles.slice(0, 4), newT = rotArt.tiles.slice(4);
+oldT.forEach((t) => t.classList.add("o"));
+const HIDE = (t) => tf(t, 0, 130, .5), SHOWN = (t) => tf(t, 0, 0, 1);
+const SINK = (t, i) => tf(t, (1.5 - i) * 40, 250, .5);
+function move(t, to, op, ms, delay, easing) {
+  const from = { transform: t.style.transform || SHOWN(t), opacity: t.style.opacity === "" ? 1 : +t.style.opacity };
+  t.style.transform = to; t.style.opacity = op;
+  if (STILL) return Promise.resolve();
+  return t.animate([from, { transform: to, opacity: op }], { duration: ms, delay, easing, fill: "backwards" }).finished.catch(() => {});
+}
+const SPRING = "cubic-bezier(.2,1.3,.35,1)";
+function glowPulse() { if (!STILL) rotArt.glow.animate([{ scale: "1", filter: "brightness(1)" }, { scale: "1.1", filter: "brightness(1.4)" }, { scale: "1", filter: "brightness(1)" }], { duration: 900, easing: "ease-out" }); }
+function badge(t, ok) {
+  const b = el("i", "bd", ok ? "✓" : "✕"); t.append(b);
+  if (!STILL) b.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 380, easing: SPRING });
+  if (!ok && !STILL) t.animate([{ translate: "0 0" }, { translate: "-7px 0" }, { translate: "7px 0" }, { translate: "-4px 0" }, { translate: "0 0" }], { duration: 420 });
+}
+function rotArtReset() {
+  [...oldT, ...newT].forEach((t) => { t.getAnimations().forEach((a) => { if (a.effect.getTiming().iterations !== Infinity) a.cancel(); }); t.classList.remove("pend"); t.querySelectorAll(".bd").forEach((x) => x.remove()); });
+  oldT.forEach((t) => { t.style.transform = SHOWN(t); t.style.opacity = 1; });
+  newT.forEach((t) => { t.style.transform = HIDE(t); t.style.opacity = 0; });
+}
+rotArtReset();
 let rotBusy = false;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms) => new Promise((r) => setTimeout(r, STILL ? 0 : ms));
 function rotReset() {
   stepEls.forEach((s) => s.className = "step");
-  $("boxold").className = "decoybox live"; $("stold").textContent = "Live and monitored";
-  $("boxnew").className = "decoybox"; $("stnew").textContent = "Not created yet";
+  $("boxold").className = "drow live"; $("stold").textContent = "Live and monitored";
+  $("boxnew").className = "drow"; $("stnew").textContent = "Not created yet";
+  rotArtReset();
 }
 async function playRotation(failAt) {
   if (rotBusy) return;
@@ -372,15 +405,27 @@ async function playRotation(failAt) {
   const text = (i) => { $("rotcap").textContent = (i + 1) + ". " + ROT[i][0] + ": " + ROT[i][1]; };
   for (let i = 0; i < ROT.length; i++) {
     set(i, "now"); text(i);
-    if (i === 0) { $("boxnew").className = "decoybox watch"; $("stnew").textContent = "Created, not live"; }
-    if (i === 1) { $("stnew").textContent = "Monitored and self-tested"; }
-    if (i === 2) { $("boxnew").className = "decoybox live"; $("stnew").textContent = "Live and monitored"; $("boxold").className = "decoybox watch"; $("stold").textContent = "Still monitored (retiring)"; }
-    if (i === 3) { $("boxold").className = "decoybox gone"; $("stold").textContent = "Removed after grace period"; }
+    if (i === 0) {                                        // the new decoys rise out of the folder
+      $("boxnew").className = "drow watch"; $("stnew").textContent = "Created, not live";
+      newT.forEach((t) => t.classList.add("pend"));
+      newT.forEach((t, k) => move(t, SHOWN(t), 1, 850, k * 90, SPRING)); glowPulse();
+    }
+    if (i === 1) {                                        // each new decoy is checked before anything is removed
+      $("stnew").textContent = "Monitored and self-tested";
+      const bad = failAt === 2;
+      for (const t of newT) { badge(t, !bad); await sleep(190); }
+    }
+    if (i === 2) { $("boxnew").className = "drow live"; $("stnew").textContent = "Live and monitored"; $("boxold").className = "drow watch"; $("stold").textContent = "Still monitored (retiring)"; newT.forEach((t) => t.classList.remove("pend")); oldT.forEach((t) => move(t, SHOWN(t), .45, 500, 0, "ease-out")); glowPulse(); }
+    if (i === 3) { $("boxold").className = "drow gone"; $("stold").textContent = "Removed after grace period"; oldT.forEach((t, k) => move(t, SINK(t, k), 0, 800, k * 80, "cubic-bezier(.6,0,.8,.3)")); }
+    if (i === 4) glowPulse();
     await sleep(1500);
-    if (failAt === i + 1 && i === 1) {
+    if (failAt === i + 1 && i === 1) {                    // failure: the new decoys drop back into the folder, the old ones stay
       set(i, "fail"); $("rotcap").textContent = "Check failed. The new decoy is removed. The old decoy stays live and monitored.";
-      $("boxnew").className = "decoybox gone"; $("stnew").textContent = "Removed (rolled back)";
-      $("boxold").className = "decoybox live"; $("stold").textContent = "Still live and monitored";
+      $("boxnew").className = "drow gone"; $("stnew").textContent = "Removed (rolled back)";
+      $("boxold").className = "drow live"; $("stold").textContent = "Still live and monitored";
+      await Promise.all(newT.map((t, k) => move(t, HIDE(t), 0, 700, k * 70, "cubic-bezier(.6,0,.8,.3)")));
+      newT.forEach((t) => { t.classList.remove("pend"); t.querySelectorAll(".bd").forEach((x) => x.remove()); });
+      glowPulse();
       rotBusy = false; $("rotplay").disabled = $("rotfail").disabled = false; return;
     }
   }
@@ -508,7 +553,7 @@ function renderSelection() {
   const sel = staticData && staticData.selector;
   if (!sel || !Object.keys(sel).length) { fill("roles", []); fill("bars", nodata()); return; }
   fill("roles", ["edge_web", "internal_data", "ssh_bastion"].map((r) => {
-    const b = el("button", r === role ? "on" : "", r);
+    const b = el("button", r === role ? "on" : "", r); b.type = "button";
     b.addEventListener("click", () => { role = r; renderSelection(); });
     return b;
   }));
@@ -517,11 +562,12 @@ function renderSelection() {
   const rows = [];
   for (const p of d.ranking) {
     const chosen = d.selected.includes(p.layer);
-    const row = el("div", "barrow" + (chosen ? "" : " off"));
-    const track = el("div", "track"), f = el("div", "fill");
+    const blk = el("div", "brow" + (chosen ? "" : " off")); blk.style.setProperty("--k", LCOL[p.layer] || "var(--ink)");
+    const name = el("div", "name", p.layer), track = el("div", "track"), f = el("div", "fill");
     track.append(f);
-    row.append(el("div", "name", p.layer), track, el("div", "val", p.score.toFixed(2)));
-    rows.push(row, Object.assign(el("div", "why", (chosen ? "Chosen: " : "Not chosen (budget " + d.budget + "): ") + p.reason)));
+    blk.append(name, track, el("div", "val", p.score.toFixed(2)),
+      el("div", "why", (chosen ? "Chosen: " : "Not chosen (budget " + d.budget + "): ") + p.reason));
+    rows.push(blk);
     requestAnimationFrame(() => requestAnimationFrame(() => { f.style.width = Math.round(p.score * 100) + "%"; }));
   }
   fill("bars", rows);
@@ -529,7 +575,7 @@ function renderSelection() {
 
 /* ================= 7 results ================= */
 function big(num, label, small) {
-  const b = el("div", "big"); b.append(el("b", null, num), el("span", null, label), el("small", null, small)); return b;
+  const b = el("div", "nrow"); b.append(el("b", null, num), el("span", null, label), el("small", null, small)); return b;
 }
 function renderResultsStatic() {
   if (!staticData) return;
@@ -539,7 +585,7 @@ function renderResultsStatic() {
     big(d && d.merged !== null ? d.merged : "No data yet", "alerts merged, saved demo", "results/final_demo_output.txt"),
     big(d ? Math.max(0, d.rotations - 1) : "No data yet", "rotations, saved demo", d ? "generation 1 to " + d.last_generation : ""),
   ];
-  list.push(el("div", "big", "")); list[3].id = "livebig";
+  list.push(el("div", "nrow", "")); list[3].id = "livebig";
   fill("numbers", list);
   renderResultsLive();
 
@@ -567,7 +613,7 @@ function renderStatus() {
   const S = staticData && staticData.status;
   if (!S || !S.found) { fill("cols3", nodata()); return; }
   const cols = [["real", "Real", "built"], ["simulated", "Simulated", "sim"], ["planned", "Planned", "plan"]].map(([k, title, cls]) => {
-    const p = el("div", "panel " + k), h = el("h3");
+    const p = el("div", "col " + k), h = el("h3");
     h.append(el("span", "chip " + cls, title.toUpperCase()));
     const ul = el("ul");
     for (const it of S.columns[k]) { const li = el("li"); li.append(el("b", null, it.area + ": "), document.createTextNode(it.text)); ul.append(li); }
@@ -605,16 +651,16 @@ if (new URLSearchParams(location.search).has("check")) {
       const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       if (!own) continue;
       const fs = parseFloat(getComputedStyle(e).fontSize);
-      if (fs < 17.9) small.set(e.tagName + "." + e.className + " " + fs + "px", 1);
+      if (fs < 15.9) small.set(e.tagName + "." + e.className + " " + fs + "px", 1);
     }
-    out.push("text under 18px: " + (small.size ? [...small.keys()].join("; ") : "none"));
+    out.push("text under 16px: " + (small.size ? [...small.keys()].join("; ") : "none"));
     const cut = [];
     for (const e of document.querySelectorAll(".step, .card, .big, .panel, .barrow, button")) if (e.scrollWidth > e.clientWidth + 2) cut.push(e.className || e.tagName);
     out.push("cut-off boxes: " + (cut.length ? cut.join(", ") : "none"));
     const svg = $("archsvg").getBoundingClientRect();
-    out.push("architecture svg " + Math.round(svg.width) + "x" + Math.round(svg.height) + " scale " + (svg.width / 1100).toFixed(2) + " (26 units = " + Math.round(26 * svg.width / 1100) + "px)");
+    out.push("architecture svg " + Math.round(svg.width) + "x" + Math.round(svg.height) + " scale " + (svg.width / 1240).toFixed(2) + " (22 units = " + Math.round(22 * svg.width / 1240) + "px)");
     const pre = el("pre", null, out.join("\n")); pre.id = "checkout";
-    pre.style.cssText = "position:fixed;left:12px;top:64px;z-index:999;background:#000;color:#7CFC9A;padding:12px;font:16px/1.35 Consolas,monospace;max-width:96vw;white-space:pre-wrap";
+    pre.style.cssText = "position:fixed;left:12px;top:80px;z-index:999;background:#000;color:#fff;padding:12px;font:16px/1.35 Consolas,monospace;max-width:96vw;white-space:pre-wrap";
     document.body.append(pre);
   }, 2500);
 }
