@@ -1,0 +1,29 @@
+# Mirage Mesh Phase II - rotation service configuration
+# Values marked [ASSUMPTION] are not in the Phase II document; check them.
+host: null              # null = this machine's host name
+backend: sim            # sim (sandbox, no root) | linux (M6, not built yet)
+home: var               # state.json, logs/, run/ and sandbox/ live here
+
+rotation:
+  interval_seconds: 86400      # timer: 24 h (section 7)
+  jitter_fraction: 0.05        # up to 5% random delay per period [ASSUMPTION]
+  retire_grace_seconds: 300    # old decoy kept and monitored this long [ASSUMPTION]
+  lock_timeout_seconds: 30
+
+web:
+  bind: 127.0.0.1              # lab safety: loopback only
+  port: 8080
+  verify_url: http://127.0.0.1:8080   # null = self-test in-process only
+  verify_timeout_seconds: 3
+  rate_limit_per_minute: 30    # per IP; limited requests are still logged [ASSUMPTION]
+  brute_force_failures: 5      # failures from one IP ...
+  brute_force_window_seconds: 60   # ... within this window = brute_force (section 6.2)
+  scan_404_threshold: 20       # unknown paths per minute from one IP = scanning [ASSUMPTION]
+
+triggers:
+  cooldown_seconds: 300        # per layer: Critical alerts inside it merge into one rotation [ASSUMPTION]
+  poll_seconds: 0.5            # how often `mirage-rotate watch` reads the logs
+
+network:
+  cowrie_image: cowrie/cowrie  # pin a tested tag before M6
+  public_port: 22
