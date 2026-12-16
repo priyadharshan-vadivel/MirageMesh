@@ -143,3 +143,20 @@ class Stack:
                                        for p in j.get("picks", [])],
                              "note": j.get("note")}
         return out
+
+    def selector_full(self, roles) -> dict:
+        """Real mirage-select output per role: the role budget, the chosen layers, and every
+        layer ranked (run with --budget 4 so all four layers get their real score)."""
+        out = {}
+        for role in roles:
+            def call(*extra):
+                r = subprocess.run([str(BIN / "mirage-select"), "--role", role, "--json", *extra],
+                                   capture_output=True, text=True, timeout=30, cwd=ROOT)
+                return json.loads(r.stdout) if r.returncode == 0 else None
+            base, full = call(), call("--budget", "4")
+            if base and full:
+                out[role] = {"budget": base["budget"], "selected": [p["layer"] for p in base["picks"]],
+                             "ranking": [{"layer": p["layer"], "score": p["score"], "reason": p["reason"]}
+                                         for p in full["picks"]],
+                             "note": base.get("note")}
+        return out

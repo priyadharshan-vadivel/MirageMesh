@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from dashboard import actions, data, server
+from dashboard import actions, data, project, server
 from dashboard.stack import Stack
 
 SECRETS = ["AKIAFAKEKEY123", "s3cr3tFAKEpw!", "BEGIN FAKE PRIVATE KEY"]
@@ -95,11 +95,17 @@ def test_secrets_never_leave(tmp_path):
 
 # ---- page ------------------------------------------------------------------
 def test_page_is_offline_and_escapes():
-    html = server.PAGE.read_text()
-    assert "innerHTML" not in html and "eval(" not in html
-    assert not re.findall(r"""(?:src|href)\s*=\s*["']https?://""", html)
-    assert "backend=" in html and "No data yet" in html and "SIMULATED ATTACK" in html
+    files = {n: (server.HERE / n).read_text() for n in ("index.html", "style.css", "app.js")}
+    for name, text in files.items():
+        assert "innerHTML" not in text and "eval(" not in text, name
+        # no external file of any kind (the SVG xmlns namespace is not a download)
+        assert not re.findall(r"""(?:src|href)\s*=\s*["']https?://""", text), name
+        assert not re.findall(r"url\(\s*['\"]?https?:", text), name
+        assert "@import" not in text and "fonts.googleapis" not in text, name
+    html, js = files["index.html"], files["app.js"]
+    assert "backend=" in html and "SIMULATED ATTACK" in html and "No data yet" in js
     assert re.findall(r'data-act="(\w+)"', html) == list(actions.ACTIONS)
+    assert re.findall(r'<a href="#(\w+)"', html) == re.findall(r'<section class="slide[^"]*" id="(\w+)"', html)
 
 
 def test_binds_loopback_only():
@@ -123,6 +129,9 @@ class FakeStack:
 
     def healthy(self):
         return {"web_decoy": True, "collector": True}
+
+    def selector_full(self, roles):
+        return {}
 
 
 @pytest.fixture
@@ -277,3 +286,76 @@ def wait(test, seconds=15):
             return
         time.sleep(0.2)
     raise AssertionError("condition not reached in time")
+
+
+# ---- presentation sections: project data -----------------------------------------
+def test_results_read_saved_files():
+    r = project.results()
+    assert r["tests"]["final"]["passed"] == 442 and r["tests"]["m2"]["passed"] == 384
+    d = r["saved_demo"]
+    assert d["merged"] == 9 and d["rotations"] == 5 and d["last_generation"] == 5
+
+
+def test_results_missing_files_say_no_data(tmp_path):
+    r = project.results(tmp_path)
+    assert r["tests"]["final"]["passed"] is None and r["saved_demo"] is None
+
+
+def test_status_columns_come_from_review_notes():
+    s = project.status()
+    assert s["found"] and all(s["columns"][k] for k in ("real", "simulated", "planned"))
+    blob = json.dumps(s)
+    assert "`" not in blob
+    assert "Containment" in blob and "Linux backend" in blob and "Wazuh and multi-host" in blob
+    assert any(i["area"] == "L3 software" for i in s["columns"]["real"])
+    assert not any(i["area"] == "L3 software" for i in s["columns"]["simulated"])
+
+
+def test_status_missing_file(tmp_path):
+    assert project.status(tmp_path)["found"] is False
+
+
+def test_phase1_is_separate_and_sourced():
+    p = project.phase1()
+    assert p["title"] == "Phase I results" and p["source"] and len(p["rows"]) == 9
+    assert {r["id"] for r in p["rows"]} >= {"E7", "E8"}                      # the not-reproduced rows stay in
+
+
+def test_architecture_sources_exist():
+    src = project.sources()
+    for key, files in src.items():
+        for f in files:
+            assert f["exists"], (key, f["path"])
+    assert src["multihost"] == []                                              # planned: no code yet
+
+
+def test_changes_show_old_and_new_without_secrets(tmp_path):
+    write_home(tmp_path)
+    rot = [{"action": "rotate", "ok": True, "generation": 3, "reason": "x", "layers": ["network", "data"], "ts": "t",
+            "changes": {"network": {"old": {"banner": "OLD-B", "port": 1, "hostname": "h1", "credentials": [{"password": SECRETS[1]}]},
+                                    "new": {"banner": "NEW-B", "port": 2, "hostname": "h2", "credentials": [{"password": SECRETS[1]}]}},
+                        "data": {"old": {"path": "/a", "content": SECRETS[0]}, "new": {"path": "/b", "content": SECRETS[0]}}}}]
+    (tmp_path / "logs" / "rotation.jsonl").write_text("\n".join(json.dumps(r) for r in rot) + "\n")
+    s = data.collect(tmp_path)
+    assert s["changes"]["data"] == {"old": "file /a", "new": "file /b"}
+    assert "OLD-B" in s["changes"]["network"]["old"] and "NEW-B" in s["changes"]["network"]["new"]
+    blob = json.dumps(s)
+    assert not any(x in blob for x in SECRETS)
+
+
+def test_static_files_and_no_path_traversal(http):
+    call, _, _ = http
+    for path in ("/style.css", "/app.js", "/index.html"):
+        assert call("GET", path)[0] == 200
+    assert call("GET", "/../pyproject.toml")[0] == 404
+    assert call("GET", "/dashboard/stack.py")[0] == 404
+    assert call("GET", "/%2e%2e/pyproject.toml")[0] == 404
+    code, body = call("GET", "/api/static")
+    assert code == 200 and body["results"]["tests"]["final"]["passed"] == 442 and "phase1" in body
+
+
+def test_csp_allows_own_files_only(http):
+    call, _, app = http
+    req = urllib.request.Request(f"http://127.0.0.1:{app.port}/", headers={"Host": f"127.0.0.1:{app.port}"})
+    csp = urllib.request.urlopen(req).headers["Content-Security-Policy"]
+    assert "script-src 'self'" in csp and "style-src 'self'" in csp and "http" not in csp

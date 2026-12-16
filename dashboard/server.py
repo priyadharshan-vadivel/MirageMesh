@@ -9,10 +9,15 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import actions, data
+from . import actions, data, project
 from .stack import ROOT, Stack, port_busy, port_owner
 
-PAGE = Path(__file__).with_name("index.html")
+HERE = Path(__file__).parent
+PAGE = HERE / "index.html"
+# the only files ever served (no directory access)
+STATIC = {"/": ("index.html", "text/html; charset=utf-8"), "/index.html": ("index.html", "text/html; charset=utf-8"),
+          "/style.css": ("style.css", "text/css; charset=utf-8"),
+          "/app.js": ("app.js", "application/javascript; charset=utf-8")}
 DASH_PORT = int(os.environ.get("DASH_PORT", "8765"))
 WEB_PORT = int(os.environ.get("DASH_WEB_PORT", "8081"))
 BIND = "127.0.0.1"
@@ -24,11 +29,17 @@ class App:
     def __init__(self, home: Path, picks: dict, stack: Stack | None = None, port: int = DASH_PORT):
         self.home, self.picks, self.stack, self.port = Path(home), picks, stack, port
         self.lock = threading.Lock()          # one action at a time (stage 2)
+        self._static = None
 
     def state(self) -> dict:
         s = data.collect(self.home, self.picks)
         s["processes"] = self.stack.healthy() if self.stack else {}
         return s
+
+    def static(self) -> dict:
+        if self._static is None:
+            self._static = project.static_payload(self.stack)
+        return self._static
 
     def host_ok(self, host: str | None) -> bool:
         # reject foreign Host headers (DNS rebinding); only our own address is served
@@ -48,8 +59,8 @@ def make_handler(app: App):
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; "
-                             "script-src 'unsafe-inline'; connect-src 'self'")
+            self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+                             "script-src 'self'; connect-src 'self'; img-src 'self' data:")
             self.end_headers()
             self.wfile.write(body)
 
@@ -59,9 +70,13 @@ def make_handler(app: App):
         def do_GET(self):
             if not app.host_ok(self.headers.get("Host")):
                 return self._json(403, {"error": "bad host"})
-            if self.path in ("/", "/index.html"):
-                return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
-            if self.path == "/api/state":
+            path = self.path.split("?", 1)[0]
+            if path in STATIC:
+                name, ctype = STATIC[path]
+                return self._send(200, (HERE / name).read_bytes(), ctype)
+            if path == "/api/static":
+                return self._json(200, app.static())
+            if path == "/api/state":
                 return self._json(200, app.state())
             self._json(404, {"error": "not found"})
 
@@ -107,6 +122,7 @@ def main() -> int:
         stack.start()
         picks = stack.selector_picks(data.ROLES)
         app = App(stack.home, picks, stack, DASH_PORT)
+        app.static()                       # read results/status and run the selector once, before serving
         httpd = ThreadingHTTPServer((BIND, DASH_PORT), make_handler(app))
         print(f"READY http://{BIND}:{DASH_PORT}  (web decoy on {BIND}:{WEB_PORT}; press Ctrl-C to stop)", flush=True)
         httpd.serve_forever()

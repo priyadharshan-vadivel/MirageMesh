@@ -8,6 +8,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from . import project
+
 REAL = "REAL"
 SIM = "SIMULATED"
 LAYERS = ("network", "system", "software", "data")
@@ -113,6 +115,16 @@ def collect(home: Path, picks: dict | None = None) -> dict:
              "reason": r.get("reason"), "layers": r.get("layers"), "ok": r.get("ok")}
             for r in rot if r.get("action") in ("init", "rotate")]
     out["rotations"] = list(reversed(hist[-MAX_ROTATIONS:]))
+    # old -> new for the most recent rotation (secret-free one-line summaries)
+    changes = {}
+    last_rot = next((r for r in reversed(rot) if r.get("action") == "rotate" and r.get("ok")), None)
+    if last_rot and isinstance(last_rot.get("changes"), dict):
+        for layer, ch in last_rot["changes"].items():
+            if layer in LAYERS and isinstance(ch, dict):
+                changes[layer] = {"old": project.change_summary(layer, ch.get("old")),
+                                  "new": project.change_summary(layer, ch.get("new"))}
+        out["changes_generation"] = last_rot.get("generation")
+    out["changes"] = changes
     out["rotation_total"] = len(hist)
 
     ev_dir = home / "evidence"

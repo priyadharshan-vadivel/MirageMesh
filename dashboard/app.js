@@ -1,0 +1,426 @@
+"use strict";
+// Mirage Mesh Phase II presentation page. Plain JavaScript, no libraries, no network except this server.
+// All dynamic text goes in through textContent (alert fields can come from an attacker).
+
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  return e;
+}
+function fill(id, nodes) { $(id).replaceChildren(...(Array.isArray(nodes) ? nodes : [nodes])); }
+function nodata(t) { return el("span", "nodata", t || "No data yet"); }
+function clock(ts) { return ts ? String(ts).replace("T", " ").replace(/\.\d+Z$/, "Z").slice(11) : "-"; }
+
+/* ================= navigation ================= */
+const SECTIONS = ["home", "problem", "architecture", "rotation", "live", "selection", "results", "status"];
+const secEls = SECTIONS.map((s) => $(s));
+let cur = 0;
+
+function setCurrent(i) {
+  cur = i;
+  document.querySelectorAll("#menu a").forEach((a) => a.classList.toggle("on", a.dataset.s === SECTIONS[i]));
+  $("progress").style.width = ((i + 1) / SECTIONS.length) * 100 + "%";
+  updateNotes();
+}
+function go(i) {
+  i = Math.max(0, Math.min(SECTIONS.length - 1, i));
+  secEls[i].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  setCurrent(i);
+}
+function jumpInstant(i) {
+  const h = document.documentElement;
+  h.style.scrollBehavior = "auto";
+  secEls[i].scrollIntoView();
+  h.style.scrollBehavior = "";
+  setCurrent(i);
+}
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) {
+    e.target.classList.add("seen");
+    const i = secEls.indexOf(e.target);
+    if (e.intersectionRatio > 0.5 && i !== cur) setCurrent(i);
+  }
+}, { threshold: [0.15, 0.55] });
+secEls.forEach((s) => io.observe(s));
+
+/* ================= presenter notes (wording from REVIEW_SCRIPT.txt) ================= */
+const NOTES = {
+  home: "This is Mirage Mesh Phase II. Phase I decoys were fixed, so an attacker could learn and avoid them. Phase II changes them automatically.",
+  problem: "Fixed decoys can be avoided, and alerts alone do not stop an attacker. Phase I covered one host.",
+  architecture: "Four decoys feed one alert format. A Critical alert makes the rotation engine change that layer. The web decoy, rotation engine and alert checks are real. Cowrie, the accounts and auditd are simulated for now.",
+  rotation: "The new decoy and its monitoring start beside the old one and get tested. Only then does it take over. If any step fails, the old decoy stays.",
+  live: "Visit the decoy page: no real user needs it, so any visit raises an alert. Rotate: the decoys change. SIMULATED ATTACK: the system saves evidence and changes only that layer. Ten alerts cause only one rotation.",
+  selection: "Web servers and data servers get different decoys, based on MITRE ATT&CK. The weights are our own starting values, not official MITRE figures.",
+  results: "442 automated tests check our Phase II modules. The Phase I box is separate and shows its own results, including two we did not reproduce.",
+  status: "The web decoy, rotation engine and alert checks are real. Cowrie, the accounts and auditd are simulated for now. Next: containment, the real Linux version, multi-host support and live-traffic testing.",
+};
+function updateNotes() {
+  $("notesec").textContent = "Say: " + document.querySelector('#menu a[data-s="' + SECTIONS[cur] + '"]').textContent;
+  $("notestext").textContent = NOTES[SECTIONS[cur]];
+}
+
+/* ================= keyboard ================= */
+addEventListener("keydown", (ev) => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === "ArrowRight") { ev.preventDefault(); go(cur + 1); }
+  else if (ev.key === "ArrowLeft") { ev.preventDefault(); go(cur - 1); }
+  else if (ev.key === "f" || ev.key === "F") {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+  } else if (ev.key === "n" || ev.key === "N") $("notes").classList.toggle("show");
+});
+
+/* ================= 3 architecture ================= */
+const NODES = {
+  selector: { title: "Selector", st: "built", what: "Scores each decoy layer for a host role, using ATT&CK coverage.", why: "Different hosts need different decoys.", extra: "It only recommends. It is not connected to deployment yet: init still deploys all four layers." },
+  engine: { title: "Rotation engine", st: "built", what: "Replaces decoys one generation at a time. Make before break: create, check, switch, retire, save.", why: "Attackers cannot rely on old information, and a failed step keeps the old decoy.", extra: "Runs on a timer and after a Critical alert." },
+  network: { title: "Network layer: Cowrie SSH", st: "sim", what: "A fake SSH server with a random banner, port, host name and login names.", why: "SSH is one of the first things an attacker probes.", extra: "Simulated: no Cowrie container runs in this build. Real Docker Cowrie is planned (M6)." },
+  system: { title: "System layer: decoy accounts", st: "sim", what: "Decoy accounts. A reader watches auth.log for use of those accounts.", why: "Stolen or guessed accounts are a common way in.", extra: "Simulated: accounts live in sandbox passwd and shadow files. Real accounts are planned (M6)." },
+  software: { title: "Software layer: Flask page", st: "built", what: "A fake admin web page. The page address changes on each rotation. Old addresses return 404 but still raise an alert.", why: "No real user needs this page, so any visit is suspicious.", extra: "This one is real: it is a live Flask server on 127.0.0.1." },
+  data: { title: "Data layer: honeytoken file", st: "built", stText: "BUILT file, SIMULATED auditd", what: "A fake credentials file. Reading it raises a Critical alert.", why: "An attacker who finds credentials will try to use them.", extra: "The honeytoken file is real (inside a sandbox folder). The auditd watch on it is simulated." },
+  alert: { title: "13-field alert", st: "built", what: "Every decoy writes the same alert format: 13 fields, version 1.0.", why: "One format lets one pipeline and one rule set handle every layer.", extra: "Field names are provisional until we join the Phase I code." },
+  validate: { title: "Validate", st: "built", what: "Rejects missing, extra or wrong fields, and anything that looks like a password.", why: "Bad input must never reach the store or the trigger.", extra: "Rejected input goes to a quarantine file. It is never silently dropped." },
+  store: { title: "Store", st: "built", what: "Writes one JSON line per alert and flushes it to disk each time.", why: "An alert must survive a crash.", extra: "Self-test events go to a separate file so they never look like attacks." },
+  trigger: { title: "Critical trigger", st: "built", what: "On a Critical alert: save evidence first, then rotate only the attacked layer.", why: "It changes what the attacker learned without human help.", extra: "A 300 second cooldown per layer merges repeated alerts into one rotation." },
+  containment: { title: "Containment", st: "plan", what: "Automated response to block or isolate the attacker after a Critical alert.", why: "Alerts alone do not stop an attacker.", extra: "Planned (M5). There is no containment code yet." },
+  wazuh: { title: "Wazuh", st: "plan", what: "Rules and a manager that collect alerts from many hosts.", why: "Needed to watch several hosts together.", extra: "Planned (M7). Phase II does not run Wazuh yet." },
+  multihost: { title: "Multi-host", st: "plan", what: "Decoys on several hosts, managed together.", why: "Phase I covered one host only.", extra: "Planned (M8): three nodes and a manager." },
+};
+const ST = { built: ["BUILT", "built"], sim: ["SIMULATED", "sim"], plan: ["PLANNED", "plan"] };
+let staticData = null;
+let selNode = null;
+
+function showNode(id) {
+  const n = NODES[id]; if (!n) return;
+  selNode = id;
+  document.querySelectorAll(".node").forEach((g) => g.classList.toggle("sel", g.dataset.id === id));
+  const box = el("div");
+  box.append(el("h3", null, n.title));
+  const chip = el("span", "chip " + ST[n.st][1], n.stText || ST[n.st][0]);
+  box.append(chip);
+  const dl = el("dl");
+  for (const [k, v] of [["What it does", n.what], ["Why it is needed", n.why], ["Note", n.extra]]) {
+    dl.append(el("dt", null, k), el("dd", null, v));
+  }
+  dl.append(el("dt", null, "Source file"));
+  const dd = el("dd");
+  const srcs = staticData && staticData.sources ? staticData.sources[id] : null;
+  if (!srcs) dd.append(nodata("checking..."));
+  else if (!srcs.length) dd.append(el("span", null, "None yet (planned)"));
+  else for (const s of srcs) {
+    const line = el("span", "src");
+    line.append(el("code", null, s.path), el("span", "dim", s.exists ? (n.st === "plan" ? "  (empty placeholder folder)" : "  ✓ file present") : "  missing"));
+    dd.append(line);
+  }
+  dl.append(dd);
+  box.append(dl);
+  fill("nodeinfo", box);
+}
+document.querySelectorAll(".node").forEach((g) => {
+  g.addEventListener("click", () => { stopFlow(); showNode(g.dataset.id); });
+  g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stopFlow(); showNode(g.dataset.id); } });
+});
+
+const FLOW = [
+  { nodes: ["n-data"], edges: [], cap: "1. An attacker reads the honeytoken file. In this demo the attacker is simulated." },
+  { nodes: ["n-data", "n-alert"], edges: ["e-layers-alert"], cap: "2. The decoy writes a 13-field alert." },
+  { nodes: ["n-alert", "n-validate"], edges: ["e-alert-val"], cap: "3. Validate: bad or password-like fields are rejected and quarantined." },
+  { nodes: ["n-validate", "n-store"], edges: ["e-val-store"], cap: "4. Store: the alert is saved as one JSON line and flushed to disk." },
+  { nodes: ["n-store", "n-trigger"], edges: ["e-store-trig"], crit: true, cap: "5. Critical trigger: evidence is saved first." },
+  { nodes: ["n-trigger", "n-engine"], edges: ["e-back"], crit: true, cap: "6. The rotation engine changes only the attacked layer (data)." },
+  { nodes: ["n-engine", "n-data"], edges: ["e-eng-layers"], cap: "7. A new honeytoken file goes live. The old path becomes a tripwire." },
+];
+let flowTimer = null, flowIdx = -1;
+function clearFlow() {
+  document.querySelectorAll(".node.on, .edge.on").forEach((x) => x.classList.remove("on", "crit"));
+}
+function flowStep(i) {
+  clearFlow();
+  const s = FLOW[i];
+  s.nodes.forEach((id) => { const n = $(id); n.classList.add("on"); if (s.crit) n.classList.add("crit"); });
+  s.edges.forEach((id) => { const e = $(id); e.classList.add("on"); if (s.crit) e.classList.add("crit"); });
+  $("flowcap").textContent = s.cap;
+  flowIdx = i;
+}
+function stopFlow() {
+  if (flowTimer) { clearInterval(flowTimer); flowTimer = null; }
+  $("playflow").textContent = "Play attack flow";
+}
+function playFlow() {
+  if (flowTimer) { stopFlow(); clearFlow(); $("flowcap").textContent = "Stopped. Click any box for details, or play the attack flow."; return; }
+  $("playflow").textContent = "Stop";
+  fill("nodeinfo", []);
+  flowStep(0);
+  flowTimer = setInterval(() => {
+    if (flowIdx + 1 >= FLOW.length) { stopFlow(); setTimeout(() => { if (!flowTimer) clearFlow(); }, 2500); return; }
+    flowStep(flowIdx + 1);
+  }, 2200);
+}
+$("playflow").addEventListener("click", playFlow);
+
+/* ================= 4 rotation stepper ================= */
+const ROT = [
+  ["Create", "Make a new decoy with a new random banner, page, accounts or file path."],
+  ["Check", "Start monitoring it. Touch it and confirm the alert arrives."],
+  ["Switch", "The new decoy takes over. The old one is still monitored."],
+  ["Retire old", "After a short grace period the old decoy is removed."],
+  ["Save", "The new state is saved safely, so a crash cannot leave a half file."],
+];
+const stepEls = ROT.map(([t, d], i) => {
+  const s = el("div", "step");
+  s.append(el("div", "n", i + 1), el("h3", null, t), el("div", "dim", d));
+  return s;
+});
+fill("steps", stepEls);
+let rotBusy = false;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function rotReset() {
+  stepEls.forEach((s) => s.className = "step");
+  $("boxold").className = "decoybox live"; $("stold").textContent = "Live and monitored";
+  $("boxnew").className = "decoybox"; $("stnew").textContent = "Not created yet";
+}
+async function playRotation(failAt) {
+  if (rotBusy) return;
+  rotBusy = true; $("rotplay").disabled = $("rotfail").disabled = true;
+  rotReset(); await sleep(400);
+  const set = (i, cls) => { stepEls.forEach((s, k) => { if (k < i) s.className = "step done"; else if (k === i) s.className = "step " + cls; else s.className = "step"; }); };
+  const text = (i) => { $("rotcap").textContent = (i + 1) + ". " + ROT[i][0] + ": " + ROT[i][1]; };
+  for (let i = 0; i < ROT.length; i++) {
+    set(i, "now"); text(i);
+    if (i === 0) { $("boxnew").className = "decoybox watch"; $("stnew").textContent = "Created, not live"; }
+    if (i === 1) { $("stnew").textContent = "Monitored and self-tested"; }
+    if (i === 2) { $("boxnew").className = "decoybox live"; $("stnew").textContent = "Live and monitored"; $("boxold").className = "decoybox watch"; $("stold").textContent = "Still monitored (retiring)"; }
+    if (i === 3) { $("boxold").className = "decoybox gone"; $("stold").textContent = "Removed after grace period"; }
+    await sleep(1500);
+    if (failAt === i + 1 && i === 1) {
+      set(i, "fail"); $("rotcap").textContent = "Check failed. The new decoy is removed. The old decoy stays live and monitored.";
+      $("boxnew").className = "decoybox gone"; $("stnew").textContent = "Removed (rolled back)";
+      $("boxold").className = "decoybox live"; $("stold").textContent = "Still live and monitored";
+      rotBusy = false; $("rotplay").disabled = $("rotfail").disabled = false; return;
+    }
+  }
+  stepEls.forEach((s) => s.className = "step done");
+  $("rotcap").textContent = "Done. The new decoy is live, and it was monitored before the old one was removed.";
+  rotBusy = false; $("rotplay").disabled = $("rotfail").disabled = false;
+}
+$("rotplay").addEventListener("click", () => playRotation(0));
+$("rotfail").addEventListener("click", () => playRotation(2));
+
+/* ================= 5 live demo ================= */
+let prevIds = {};
+function renderLive(s) {
+  $("backend").textContent = "backend=" + (s.backend || "sim");
+  $("role").textContent = s.role ? "host role: " + s.role : "";
+  $("gen").textContent = s.has_state ? s.generation : "No data yet";
+  const lr = s.last_rotation;
+  $("last").textContent = lr && lr.at ? "last change " + clock(lr.at) : "";
+
+  const cards = [];
+  for (const layer of ["network", "system", "software", "data"]) {
+    const L = (s.layers || {})[layer];
+    const c = el("div", "card"); c.append(el("h3", null, layer));
+    if (!L) { c.append(nodata()); cards.push(c); continue; }
+    if (prevIds[layer] && prevIds[layer] !== L.decoy_id) { c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 3500); }
+    prevIds[layer] = L.decoy_id;
+    c.append(el("div", "id", L.decoy_id + " - " + L.label));
+    for (const t of L.lines) c.append(el("div", "ln", t));
+    const ch = (s.changes || {})[layer];
+    if (ch && ch.old && ch.new) {
+      const b = el("div", "change");
+      b.append(el("small", null, "Changed in generation " + s.changes_generation));
+      b.append(el("div", "o", "old: " + ch.old), el("div", "nw", "→ new: " + ch.new));
+      c.append(b);
+    }
+    const tg = el("div", "tags");
+    for (const t of L.tags) tg.append(el("span", "chip " + t.kind, t.kind + ": " + t.name));
+    c.append(tg);
+    cards.push(c);
+  }
+  fill("cards", cards);
+
+  $("alertcount").textContent = s.event_count ? "(" + s.event_count + " stored)" : "";
+  if (!s.alerts || !s.alerts.length) fill("alerts", nodata());
+  else {
+    const tb = el("table"), hd = el("tr");
+    for (const h of ["time", "severity", "layer", "event", "ATT&CK", "decoy"]) hd.append(el("th", null, h));
+    tb.append(hd);
+    for (const a of s.alerts) {
+      const r = el("tr", a.severity === "critical" ? "crit" : "");
+      const sv = el("td", "nw1"); sv.append(el("span", "sev " + (["medium", "high", "critical"].includes(a.severity) ? a.severity : ""), a.severity || "?"));
+      r.append(el("td", "nw1", clock(a.time)), sv, el("td", "nw1", a.layer),
+        el("td", null, a.event_type + (a.route ? " " + a.route + (a.retired ? " (old page)" : "") : "")),
+        el("td", "nw1", a.technique), el("td", null, a.decoy_id));
+      tb.append(r);
+    }
+    fill("alerts", tb);
+  }
+  $("merged").textContent = s.merged || 0;
+  $("evtotal").textContent = s.evidence_total || 0;
+  if (!s.rotations || !s.rotations.length) fill("rotations", nodata());
+  else {
+    const tb = el("table"), hd = el("tr");
+    for (const h of ["time", "gen", "what", "reason"]) hd.append(el("th", null, h));
+    tb.append(hd);
+    for (const r of s.rotations) {
+      const tr = el("tr");
+      tr.append(el("td", "nw1", clock(r.time)), el("td", "nw1", r.generation),
+        el("td", null, (r.action === "init" ? "init" : (r.layers || []).join(", ")) + (r.ok === false ? " FAILED" : "")),
+        el("td", null, (r.reason || "").replace(/ event=.*/, "")));
+      tb.append(tr);
+    }
+    fill("rotations", tb);
+  }
+  liveState = s;
+  renderResultsLive();
+}
+let liveState = null;
+const conn = $("conn");
+async function tick() {
+  try {
+    const r = await fetch("/api/state", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    renderLive(await r.json());
+    conn.textContent = "live - updated " + new Date().toLocaleTimeString(); conn.className = "conn";
+  } catch (e) {
+    conn.textContent = "connection lost: " + e.message; conn.className = "conn bad";
+  }
+}
+const result = $("result");
+function show(cls, text) { result.className = "result " + cls; result.textContent = text; }
+document.querySelectorAll("button[data-act]").forEach((b) => {
+  b.addEventListener("click", async () => {
+    const all = document.querySelectorAll("button[data-act]");
+    all.forEach((x) => x.disabled = true);
+    show("busy", b.textContent + " ... running");
+    try {
+      // only a fixed action name is sent; nothing typed by the user reaches a command
+      const r = await fetch("/api/action/" + b.dataset.act, { method: "POST", headers: { "X-Dashboard": "1" } });
+      const j = await r.json();
+      if (j.ok) show("ok", (j.title + ": OK" + (j.output ? " - " + j.output.split("\n")[0] : "")).slice(0, 170));
+      else show("err", (j.title || b.textContent) + " FAILED: " + (j.error || "HTTP " + r.status));
+    } catch (e) {
+      show("err", b.textContent + " FAILED: " + e.message);
+    } finally {
+      all.forEach((x) => x.disabled = false);
+      tick();
+    }
+  });
+});
+
+/* ================= 6 selection ================= */
+let role = "edge_web";
+function renderSelection() {
+  const sel = staticData && staticData.selector;
+  if (!sel || !Object.keys(sel).length) { fill("roles", []); fill("bars", nodata()); return; }
+  fill("roles", ["edge_web", "internal_data", "ssh_bastion"].map((r) => {
+    const b = el("button", r === role ? "on" : "", r);
+    b.addEventListener("click", () => { role = r; renderSelection(); });
+    return b;
+  }));
+  const d = sel[role];
+  if (!d) { fill("bars", nodata()); return; }
+  const rows = [];
+  for (const p of d.ranking) {
+    const chosen = d.selected.includes(p.layer);
+    const row = el("div", "barrow" + (chosen ? "" : " off"));
+    const track = el("div", "track"), f = el("div", "fill");
+    track.append(f);
+    row.append(el("div", "name", p.layer), track, el("div", "val", p.score.toFixed(2)));
+    rows.push(row, Object.assign(el("div", "why", (chosen ? "Chosen: " : "Not chosen (budget " + d.budget + "): ") + p.reason)));
+    requestAnimationFrame(() => requestAnimationFrame(() => { f.style.width = Math.round(p.score * 100) + "%"; }));
+  }
+  fill("bars", rows);
+}
+
+/* ================= 7 results ================= */
+function big(num, label, small) {
+  const b = el("div", "big"); b.append(el("b", null, num), el("span", null, label), el("small", null, small)); return b;
+}
+function renderResultsStatic() {
+  if (!staticData) return;
+  const R = staticData.results, f = R.tests.final, d = R.saved_demo;
+  const list = [
+    big(f.passed === null ? "No data yet" : f.passed, "Phase II tests passed", "M2 " + R.tests.m2.passed + " \u2192 M4 " + R.tests.m4.passed + " \u2192 final " + f.passed),
+    big(d && d.merged !== null ? d.merged : "No data yet", "alerts merged, saved demo", "results/final_demo_output.txt"),
+    big(d ? Math.max(0, d.rotations - 1) : "No data yet", "rotations, saved demo", d ? "generation 1 to " + d.last_generation : ""),
+  ];
+  list.push(el("div", "big", "")); list[3].id = "livebig";
+  fill("numbers", list);
+  renderResultsLive();
+
+  const P = staticData.phase1;
+  const tb = el("table"), hd = el("tr");
+  for (const h of ["", "Claim", "Paper", "Ours", "Status"]) hd.append(el("th", null, h));
+  tb.append(hd);
+  for (const r of P.rows) {
+    const tr = el("tr");
+    tr.append(el("td", "nw1", r.id), el("td", null, r.claim), el("td", "nw1", r.paper), el("td", "nw1", r.ours), el("td", null, r.status));
+    tb.append(tr);
+  }
+  fill("phase1", [tb, el("div", "dim", P.note), el("div", "dim", "Source: " + P.source)]);
+}
+function renderResultsLive() {
+  const b = $("livebig"); if (!b) return;
+  b.replaceChildren();
+  if (!liveState || !liveState.has_state) { b.append(el("b", null, "No data yet"), el("span", null, "this session (live)")); return; }
+  b.append(el("b", null, (liveState.merged || 0) + " / " + Math.max(0, (liveState.rotation_total || 1) - 1)),
+    el("span", null, "merged / rotations, live"), el("small", null, "this session"));
+}
+
+/* ================= 8 status ================= */
+function renderStatus() {
+  const S = staticData && staticData.status;
+  if (!S || !S.found) { fill("cols3", nodata()); return; }
+  const cols = [["real", "Real", "built"], ["simulated", "Simulated", "sim"], ["planned", "Planned", "plan"]].map(([k, title, cls]) => {
+    const p = el("div", "panel " + k), h = el("h3");
+    h.append(el("span", "chip " + cls, title.toUpperCase()));
+    const ul = el("ul");
+    for (const it of S.columns[k]) { const li = el("li"); li.append(el("b", null, it.area + ": "), document.createTextNode(it.text)); ul.append(li); }
+    p.append(h, ul); return p;
+  });
+  fill("cols3", cols);
+}
+
+/* ================= boot ================= */
+async function boot() {
+  try { staticData = await (await fetch("/api/static", { cache: "no-store" })).json(); } catch (e) { staticData = null; }
+  renderSelection(); renderResultsStatic(); renderStatus();
+  if (selNode) showNode(selNode);
+}
+boot();
+tick(); setInterval(tick, 1000);
+setCurrent(0);
+if (location.hash && SECTIONS.includes(location.hash.slice(1))) jumpInstant(SECTIONS.indexOf(location.hash.slice(1)));
+if (new URLSearchParams(location.search).has("notes")) $("notes").classList.add("show");
+// test aid for screenshots: ?only=<section> shows one section on its own
+const onlySec = new URLSearchParams(location.search).get("only");
+if (SECTIONS.includes(onlySec)) { secEls.forEach((x) => { if (x.id !== onlySec) x.style.display = "none"; }); setCurrent(SECTIONS.indexOf(onlySec)); }
+
+/* ================= layout self-check (?check=1), used by the tests ================= */
+if (new URLSearchParams(location.search).has("check")) {
+  setTimeout(() => {
+    const out = [];
+    const vh = innerHeight;
+    out.push("viewport " + innerWidth + "x" + vh);
+    out.push("horizontal overflow: " + (document.documentElement.scrollWidth > innerWidth + 1 ? "YES " + document.documentElement.scrollWidth : "no"));
+    secEls.forEach((s) => out.push("section " + s.id + " height " + s.scrollHeight + " (" + (s.scrollHeight > vh + 4 ? "TALLER than screen" : "fits") + ")"));
+    const small = new Map();
+    for (const e of document.querySelectorAll("body *")) {
+      if (e.closest("svg") || e.closest("#menu")) continue;
+      const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!own) continue;
+      const fs = parseFloat(getComputedStyle(e).fontSize);
+      if (fs < 17.9) small.set(e.tagName + "." + e.className + " " + fs + "px", 1);
+    }
+    out.push("text under 18px: " + (small.size ? [...small.keys()].join("; ") : "none"));
+    const cut = [];
+    for (const e of document.querySelectorAll(".step, .card, .big, .panel, .barrow, button")) if (e.scrollWidth > e.clientWidth + 2) cut.push(e.className || e.tagName);
+    out.push("cut-off boxes: " + (cut.length ? cut.join(", ") : "none"));
+    const svg = $("archsvg").getBoundingClientRect();
+    out.push("architecture svg " + Math.round(svg.width) + "x" + Math.round(svg.height) + " scale " + (svg.width / 1100).toFixed(2) + " (26 units = " + Math.round(26 * svg.width / 1100) + "px)");
+    const pre = el("pre", null, out.join("\n")); pre.id = "checkout";
+    pre.style.cssText = "position:fixed;left:12px;top:64px;z-index:999;background:#000;color:#7CFC9A;padding:12px;font:16px/1.35 Consolas,monospace;max-width:96vw;white-space:pre-wrap";
+    document.body.append(pre);
+  }, 2500);
+}

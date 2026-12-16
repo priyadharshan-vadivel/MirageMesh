@@ -1,0 +1,70 @@
+{
+  "title": "Phase I results",
+  "source": "Phase I reproduction report (Phase I repository, docs/reproduction.md).",
+  "rows": [
+    {
+      "id": "E1",
+      "claim": "Rule matching",
+      "paper": "171/171",
+      "ours": "171/171",
+      "status": "Reproduced"
+    },
+    {
+      "id": "E2",
+      "claim": "Critical escalation",
+      "paper": "79/79",
+      "ours": "79/79",
+      "status": "Reproduced"
+    },
+    {
+      "id": "E3",
+      "claim": "Round trip + notice",
+      "paper": "171/171",
+      "ours": "171/171",
+      "status": "Reproduced"
+    },
+    {
+      "id": "E4",
+      "claim": "False positives",
+      "paper": "0/1,050",
+      "ours": "0/1050",
+      "status": "Reproduced"
+    },
+    {
+      "id": "E5",
+      "claim": "Layers / stages / techniques",
+      "paper": "4/7/8",
+      "ours": "4/7/8",
+      "status": "Reproduced*"
+    },
+    {
+      "id": "E6",
+      "claim": "ID / DEM",
+      "paper": "0.732 / 0.946",
+      "ours": "0.732 / 0.945",
+      "status": "Reproduced*"
+    },
+    {
+      "id": "E7",
+      "claim": "Latency, mean / p95",
+      "paper": "0.88 / 1.66 ms",
+      "ours": "4.92 / 6.21 ms",
+      "status": "Not reproduced (hardware)"
+    },
+    {
+      "id": "E8",
+      "claim": "Throughput",
+      "paper": "2,610-2,693 /s",
+      "ours": "216-219 /s",
+      "status": "Not reproduced (hardware)"
+    },
+    {
+      "id": "T",
+      "claim": "Test count",
+      "paper": "109",
+      "ours": "267 passed",
+      "status": "Target only"
+    }
+  ],
+  "note": "* Follows from how the test corpus was built. E1 to E4 use synthetic inputs, so they show internal consistency. E9 (live Wazuh run) is not measured."
+}
