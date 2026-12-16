@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirage Mesh Phase II</title>
+<style>
+  :root {
+    --bg:#0f1720; --panel:#17212d; --line:#2a3a4c; --text:#f2f5f8; --dim:#9fb0c1;
+    --real:#2fbf71; --sim:#e0a526; --medium:#e6b422; --high:#f07b2d; --critical:#ee3b4a; --low:#6f8ba6;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:22px/1.35 "Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:28px; padding:18px 32px; border-bottom:2px solid var(--line); }
+  h1 { font-size:42px; margin:0; font-weight:700; letter-spacing:.2px; }
+  .chip { font-size:24px; font-weight:700; padding:4px 16px; border-radius:8px; border:2px solid var(--sim); color:var(--sim); }
+  .gen { margin-left:auto; text-align:right; }
+  .gen b { font-size:72px; line-height:1; display:block; }
+  .gen span, .dim { color:var(--dim); font-size:20px; }
+  main { padding:20px 32px 40px; display:grid; gap:20px; }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .card, .panel { background:var(--panel); border:2px solid var(--line); border-radius:12px; padding:16px 20px; }
+  .card h2 { margin:0 0 2px; font-size:30px; text-transform:capitalize; }
+  .card .id { color:var(--dim); font-size:20px; margin-bottom:8px; }
+  .card .ln { font-size:20px; overflow-wrap:anywhere; }
+  .tag { display:inline-block; font-size:18px; font-weight:700; margin:8px 8px 0 0; padding:2px 10px; border-radius:6px; border:2px solid; }
+  .tag.REAL { color:var(--real); border-color:var(--real); }
+  .tag.SIMULATED { color:var(--sim); border-color:var(--sim); }
+  .cols { display:grid; grid-template-columns:3fr 2fr; gap:20px; }
+  h3 { margin:0 0 10px; font-size:30px; }
+  table { width:100%; border-collapse:collapse; font-size:20px; }
+  td, th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+  th { color:var(--dim); font-weight:600; }
+  .sev { font-weight:700; padding:2px 10px; border-radius:6px; color:#10161d; }
+  .sev.medium { background:var(--medium); } .sev.high { background:var(--high); }
+  .sev.critical { background:var(--critical); color:#fff; } .sev.low { background:var(--low); }
+  tr.critical td { background:rgba(238,59,74,.12); }
+  .merged { font-size:26px; margin:6px 0 12px; }
+  .merged b { font-size:40px; color:var(--critical); }
+  .roles { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .role h4 { margin:0 0 6px; font-size:26px; }
+  .nw { white-space:nowrap; }
+  .nodata { color:var(--dim); font-style:italic; padding:8px 0; }
+  .conn { position:fixed; right:16px; bottom:10px; font-size:18px; color:var(--dim); }
+  .conn.bad { color:#fff; background:var(--critical); padding:4px 12px; border-radius:6px; }
+  .note { font-size:17px; color:var(--dim); margin-top:8px; }
+  .ev { font-size:20px; }
+  .bar { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  button { font:inherit; font-size:24px; font-weight:700; padding:12px 26px; border-radius:10px; cursor:pointer;
+           color:var(--text); background:#24384d; border:2px solid #3b5671; }
+  button:hover { background:#2d4760; } button:disabled { opacity:.5; cursor:wait; }
+  button.atk { border-color:var(--critical); color:#ffb3ba; } button.rst { border-color:var(--sim); color:var(--sim); }
+  .result { flex:1 1 100%; font-size:20px; padding:8px 14px; border-radius:8px; overflow-wrap:anywhere; }
+  .result:empty { display:none; }
+  .result.ok { border:2px solid var(--real); color:var(--real); }
+  .result.err { border:2px solid var(--critical); background:rgba(238,59,74,.18); color:#fff; }
+  .result.busy { border:2px solid var(--line); color:var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mirage Mesh Phase II</h1>
+  <span class="chip" id="backend">backend=sim</span>
+  <span class="dim" id="role"></span>
+  <div class="gen"><span>current generation</span><b id="gen">No data yet</b><span id="last"></span></div>
+</header>
+<main>
+  <section class="bar">
+    <button data-act="visit">Visit decoy page</button>
+    <button data-act="rotate">Rotate decoys now</button>
+    <button data-act="attack" class="atk">SIMULATED ATTACK</button>
+    <button data-act="reset" class="rst">Reset demo</button>
+    <div id="result" class="result" role="status"></div>
+  </section>
+  <section class="cards" id="cards"></section>
+  <section class="cols">
+    <div class="panel"><h3>Live alerts <span class="dim" id="alertcount"></span></h3><div id="alerts"></div></div>
+    <div class="panel">
+      <h3>Rotation history</h3>
+      <div class="merged">Critical alerts merged by cooldown: <b id="merged">0</b></div>
+      <div id="rotations"></div>
+      <h3 style="margin-top:18px">Evidence saved</h3>
+      <div id="evidence" class="ev"></div>
+    </div>
+  </section>
+  <section class="panel">
+    <h3>Decoys chosen by host role (ATT&amp;CK selector)</h3>
+    <div class="roles" id="roles"></div>
+    <div class="note" id="selnote"></div>
+  </section>
+</main>
+<div class="conn" id="conn">connecting...</div>
+<script>
+"use strict";
+// All text goes in through textContent: alert fields can come from an attacker.
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  return e;
+}
+function clock(ts) { return ts ? String(ts).replace("T", " ").replace(/\.\d+Z$/, "Z").slice(11) : "-"; }
+function none(msg) { return el("div", "nodata", msg || "No data yet"); }
+function fill(id, node) { const t = document.getElementById(id); t.replaceChildren(...(Array.isArray(node) ? node : [node])); }
+function sev(s) { return el("span", "sev " + (["low","medium","high","critical"].includes(s) ? s : "low"), s || "?"); }
+
+function render(s) {
+  document.getElementById("backend").textContent = "backend=" + (s.backend || "sim");
+  document.getElementById("role").textContent = s.role ? "host role: " + s.role : "";
+  document.getElementById("gen").textContent = s.has_state ? s.generation : "No data yet";
+  const lr = s.last_rotation;
+  document.getElementById("last").textContent = lr && lr.at ? "last change " + clock(lr.at) : "";
+
+  const cards = [];
+  for (const layer of ["network", "system", "software", "data"]) {
+    const L = (s.layers || {})[layer];
+    const c = el("div", "card");
+    c.append(el("h2", null, layer));
+    if (!L) { c.append(none()); cards.push(c); continue; }
+    c.append(el("div", "id", L.decoy_id + " - " + L.label));
+    for (const t of L.lines) c.append(el("div", "ln", t));
+    for (const t of L.tags) c.append(el("span", "tag " + t.kind, t.kind + ": " + t.name));
+    cards.push(c);
+  }
+  fill("cards", cards);
+
+  document.getElementById("alertcount").textContent = s.event_count ? "(" + s.event_count + " stored)" : "";
+  if (!s.alerts || !s.alerts.length) fill("alerts", none());
+  else {
+    const tb = el("table"); const hd = el("tr");
+    for (const h of ["time", "severity", "layer", "event", "ATT&CK", "decoy", "source"]) hd.append(el("th", null, h));
+    tb.append(hd);
+    for (const a of s.alerts) {
+      const r = el("tr", a.severity === "critical" ? "critical" : "");
+      r.append(el("td", "nw", clock(a.time)));
+      const td = el("td", "nw"); td.append(sev(a.severity)); r.append(td);
+      r.append(el("td", "nw", a.layer));
+      r.append(el("td", null, a.event_type + (a.route ? " " + a.route + (a.retired ? " (old page)" : "") : "")));
+      r.append(el("td", null, a.technique));
+      r.append(el("td", null, a.decoy_id));
+      r.append(el("td", null, a.source_ip || "-"));
+      tb.append(r);
+    }
+    fill("alerts", tb);
+  }
+
+  document.getElementById("merged").textContent = s.merged || 0;
+  if (!s.rotations || !s.rotations.length) fill("rotations", none());
+  else {
+    const tb = el("table"); const hd = el("tr");
+    for (const h of ["time", "gen", "what", "reason"]) hd.append(el("th", null, h));
+    tb.append(hd);
+    for (const r of s.rotations) {
+      const tr = el("tr");
+      tr.append(el("td", "nw", clock(r.time)), el("td", "nw", r.generation),
+                el("td", null, (r.action === "init" ? "init" : (r.layers || []).join(", ")) + (r.ok === false ? " FAILED" : "")),
+                el("td", null, r.reason));
+      tb.append(tr);
+    }
+    fill("rotations", tb);
+  }
+
+  if (!s.evidence || !s.evidence.length) fill("evidence", none());
+  else fill("evidence", s.evidence.map(e => el("div", null,
+      clock(e.captured_at) + "  " + e.layer + " " + e.decoy_id + " - " + e.related + " related event(s), saved " +
+      (e.before_rotation ? "before" : "after") + " rotation")));
+
+  const roles = [];
+  for (const role of ["edge_web", "internal_data", "ssh_bastion"]) {
+    const p = (s.picks || {})[role]; const d = el("div", "role"); d.append(el("h4", null, role));
+    if (!p) d.append(none());
+    else for (const k of p.picks) d.append(el("div", "ln", k.layer + "  score " + k.score.toFixed(2)));
+    roles.push(d);
+  }
+  fill("roles", roles);
+  const any = Object.values(s.picks || {})[0];
+  document.getElementById("selnote").textContent = any ? any.note : "";
+}
+
+const conn = document.getElementById("conn");
+async function tick() {
+  try {
+    const r = await fetch("/api/state", {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    render(await r.json());
+    conn.textContent = "live - updated " + new Date().toLocaleTimeString(); conn.className = "conn";
+  } catch (e) {
+    conn.textContent = "connection lost: " + e.message; conn.className = "conn bad";
+  }
+}
+// Buttons send only a fixed action name; nothing typed by the user ever reaches a command.
+const result = document.getElementById("result");
+function show(cls, text) { result.className = "result " + cls; result.textContent = text; }
+for (const b of document.querySelectorAll("button[data-act]")) {
+  b.addEventListener("click", async () => {
+    const all = document.querySelectorAll("button[data-act]");
+    all.forEach(x => x.disabled = true);
+    show("busy", b.textContent + " ... running");
+    try {
+      const r = await fetch("/api/action/" + b.dataset.act, {method: "POST", headers: {"X-Dashboard": "1"}});
+      const j = await r.json();
+      if (j.ok) show("ok", (j.title + ": OK" + (j.output ? " - " + j.output.split("\n")[0] : "")).slice(0, 170));
+      else show("err", (j.title || b.textContent) + " FAILED: " + (j.error || "HTTP " + r.status));
+    } catch (e) {
+      show("err", b.textContent + " FAILED: " + e.message);
+    } finally {
+      all.forEach(x => x.disabled = false);
+      tick();
+    }
+  });
+}
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
