@@ -7,5 +7,5 @@ foreach ($r in $roles) {
     $vm = Get-LabVmName $r
     if ((Get-VmState $vm) -ne 'running') { Write-Warning "$vm is not running; skipped"; continue }
     Invoke-VBox controlvm $vm setlinkstate1 on
-    Write-Host "$vm: NAT cable plugged in"
+    Write-Host "${vm}: NAT cable plugged in"
 }

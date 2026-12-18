@@ -81,7 +81,7 @@ curl -fsS https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyrin
 chmod 644 /usr/share/keyrings/wazuh.gpg
 echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list
 apt-get update -y
-apt-cache madison wazuh-agent | grep -qF "${WAZUH_VERSION}-1" || { echo "FATAL: wazuh-agent ${WAZUH_VERSION}-1 not in repo"; exit 1; }
+apt-cache madison wazuh-agent | grep -F "${WAZUH_VERSION}-1" >/dev/null || { echo "FATAL: wazuh-agent ${WAZUH_VERSION}-1 not in repo"; exit 1; }
 WAZUH_MANAGER="$WAZUH_IP" apt-get install -y "wazuh-agent=${WAZUH_VERSION}-1"
 apt-mark hold wazuh-agent
 grep -q 'mirage-mesh/network-ssh' /var/ossec/etc/ossec.conf || cat "$U/deploy/lab/wazuh/agent-localfile.xml" >> /var/ossec/etc/ossec.conf

@@ -47,7 +47,7 @@ After T05: report to user. After confirmation do T06-T13, then stop and show the
 - [x] T14 scripts+configs written (Vagrantfile, deploy/lab, tailers, lab_attack/lab_contract); NOT yet run: user runs `vagrant up` per docs/lab_setup.md
 - [x] T14a pre-run fixes (AllowUsers hardening + verify checks, lab_collect.ps1, troubleshooting, 6/7 live-coverage note, docs/proposals/delivery_upload.md = undecided EXTENSION)
 - [x] T14b auth.log realism (formats verified against OpenSSH/sudo source, both timestamp styles, one event per sudo attempt), verify-decoy sudo checks, lab_collect captures to corpora/samples/*/captured/
-- [ ] T15 (live run + E9; blocked on user running T14 lab and deciding Q8 after the R7 logtest result)
+- [x] T15 (live run + E9 completed on isolated VirtualBox lab; docs/data/lab_contract.json, 3 AR fixtures, and docs/reproduction.md Section 8 recorded; Q8 remains open for review)
 
 ## Notes
 - T13b done: fsync diagnostic (scripts/fsync_probe.py, docs/data/). Canonical repo = WSL2 ~/mirage-mesh (ext4); the Windows folder is a mirror. Benchmarks must run on WSL ext4 (paper-matching: Ubuntu 26.04, kernel 6.6.87.2, CPython 3.14.4).
