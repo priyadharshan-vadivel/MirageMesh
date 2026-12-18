@@ -9,4 +9,4 @@
 | ruff / mypy | n/a | 0.17.7 / 2.4.1 |
 
 Latency/throughput results (T13) depend on this hardware and filesystem; always report them with
-this table. Paper's ATT&CK version: Enterprise v20.0 (to be verified when the KB is reviewed).
+this table. Paper's ATT&CK version: Enterprise v20.0 (released 13 October 2026; all eight techniques used here are current in v20).

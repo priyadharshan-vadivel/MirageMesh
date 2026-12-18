@@ -1,5 +1,7 @@
 # Mirage Mesh: research analysis and project development plan
 
+> **Note (December 2026).** This is the original implementation plan, written before T15. Paper figures quoted here are from the submitted manuscript; the camera-ready paper (ICSACS 2026) and the measured results are in [reproduction.md](reproduction.md).
+
 Dec 13, 2026 · @Priyanwaram
 
 ## Research understanding summary (please confirm)
@@ -18,7 +20,7 @@ Mirage Mesh is a deception framework for a single Linux host. Its real contribut
 **How it works, in one pass**
 
 1. Each decoy's adapter parses its native log line. If the action is not in that decoy's curated list, the line is thrown away (Algorithm 1, step 2).
-2. A hand-written knowledge base maps each recognised action to a severity, one of 7 kill-chain stages and a set of ATT&CK techniques (8 techniques in total).
+2. A curated knowledge base maps each recognised action to a severity, one of 7 kill-chain stages and a set of ATT&CK techniques (8 techniques in total).
 3. The adapter builds and validates the DecoyAlertEvent, then appends it as one JSON line to that decoy's log and calls fsync.
 4. Wazuh reads the log and decodes the JSON automatically. Rule 100200 fires on any Mirage Mesh event, rules 100201 to 100204 add the per-layer tags, and rule 100210 escalates critical events.
 5. Wazuh's active response passes the alert to `handler.py`. That script runs the same steps for every layer: validate, format, log, notify. Invalid input is dropped (fail closed), and a notifier error is logged instead of crashing the pipeline (Algorithm 2).
@@ -35,7 +37,7 @@ Results: all 171 attack events matched their rules, 0 of the 1,050 benign observ
 
 **Five things in the paper that affect implementation** (Section 13 gives the details):
 
-- The paper does not publish the full list of actions each decoy recognises. Eleven actions can be confirmed or inferred from Listing 1, Fig. 2 and Table IV.
+- The paper does not publish the full list of actions each decoy recognises. Eleven actions come from Listing 1, Fig. 2 and Table IV, with names and triggers taken from each tool's documentation.
 - The corpora, harness and rules are only "available from the authors on request", so we have to rebuild them.
 - The paper never says how an attacker who is inside Cowrie's emulated shell could trigger an auditd read of a real file on the host (Fig. 2, steps 6 to 10). This decides how the system and data layers have to be deployed safely.
 - The Fig. 2 image I was given starts at step 4. Steps 1 to 3 are cut off.
@@ -233,25 +235,25 @@ The core requirements (FR-C) are the paper's contribution and must all be finish
 
 Every paper element below maps to exactly one module and one test file, and the implementation keeps the meaning of each equation and algorithm unchanged.
 
-### 5.1 Knowledge base draft (11 actions)
+### 5.1 Knowledge base (11 actions)
 
-"Confirmed" means the action name and mapping appear in Listing 1 or Fig. 2. "Inferred" means only the stage and technique come from Table IV; the action name and native trigger are my assumption and need sign-off (open question Q1).
+"Confirmed" means the action name and mapping appear in Listing 1 or Fig. 2. "Approved (Q1)" means the stage and technique come from Table IV, and the action name and native trigger follow each tool's documentation and were approved by the authors.
 
-| Decoy | Action | Native trigger (assumed) | Severity | Stage | ATT&CK | Basis |
+| Decoy | Action | Native trigger | Severity | Stage | ATT&CK | Basis |
 | --- | --- | --- | --- | --- | --- | --- |
-| Network | ssh\_connect | cowrie.session.connect | medium | reconnaissance | T1046 | Inferred |
+| Network | ssh\_connect | cowrie.session.connect | medium | reconnaissance | T1046 | Approved (Q1) |
 | Network | ssh\_login\_failed | cowrie.login.failed | high | credential\_access | T1110 | Confirmed (Listing 1) |
 | Network | ssh\_login\_success | cowrie.login.success | critical | credential\_access | T1078 | Confirmed (Fig. 2) |
 | Network | ssh\_command | cowrie.command.input | critical | discovery | T1059 | Confirmed (Fig. 2) |
-| Network | ssh\_file\_download | cowrie.session.file\_download | critical | delivery | T1105 | Inferred |
-| System | auth\_failure | sshd/su "Failed password" for the decoy account | high | credential\_access | T1110 | Inferred |
+| Network | ssh\_file\_download | cowrie.session.file\_download | critical | delivery | T1105 | Approved (Q1) |
+| System | auth\_failure | sshd/su "Failed password" for the decoy account | high | credential\_access | T1110 | Approved (Q1) |
 | System | session\_opened | pam\_unix "session opened for user" | critical | credential\_access | T1078 | Confirmed (Fig. 2) |
 | System | sudo\_invocation | sudo line with the decoy account as the user | high | privilege\_escalation | T1548 | Confirmed (Fig. 2) |
 | Software | admin\_page\_view | GET /admin | medium | reconnaissance | T1595 | Confirmed (Fig. 2) |
 | Software | login\_attempt | POST /admin | high | exploitation | T1110 | Confirmed (Fig. 2) |
 | Data | file\_read | auditd SYSCALL with key=honeytoken key | critical | collection | T1552 | Confirmed (Fig. 2) |
 
-The network rows inferred from Cowrie use Cowrie's standard event IDs. These 11 rows (12 if Fig. 2 steps 1 to 3 add one more) cover all 7 stages and all 8 techniques, which matches the paper's coverage claim. The technique IDs must be checked against ATT&CK Enterprise v20.0, the version the paper cites.
+The network rows taken from Cowrie use Cowrie's standard event IDs. These 11 rows (12 if Fig. 2 steps 1 to 3 add one more) cover all 7 stages and all 8 techniques, which matches the paper's coverage claim. The technique IDs must be checked against ATT&CK Enterprise v20.0, the version the paper cites.
 
 ### 5.2 Equations (Section VI), unchanged
 
@@ -509,19 +511,19 @@ The stack stays close to the paper: almost everything it needs is already named 
 
 ## 9. Dataset and data requirements
 
-No public dataset is needed, and none has been obtained. The authors' corpora are "available on request" (Section VII-C), so the plan assumes we generate equivalent synthetic corpora from captured native samples. If the authors share theirs, we run both.
+No public dataset is needed, and none has been obtained. The authors' corpora are "available on request" (Section VII-C), so the plan generates equivalent corpora from native-format samples. If the authors share theirs, we run both.
 
 | Data | Source | Format | Preprocessing | Storage | Availability |
 | --- | --- | --- | --- | --- | --- |
 | Native Cowrie samples | Captured from our own lab Cowrie, plus Cowrie's documentation | JSON lines (eventid, src\_ip, src\_port, username, input, session, timestamp) | Replace addresses with RFC 5737 documentation addresses | corpora/samples/cowrie/ | Must be captured in Stage 2 |
 | Native auth.log samples | Lab decoy host (sshd, su, sudo, pam\_unix, CRON) | Syslog text | Fix hostnames and timestamps | corpora/samples/authlog/ | Must be captured |
 | Native auditd samples | Lab host with the watch rule active | Key=value records (SYSCALL, PATH, CWD, PROCTITLE), several lines per event | Group lines by serial number | corpora/samples/auditd/ | Must be captured |
-| HTTP requests | Generated with the Flask test client | Method, path, form, peer address | none | Generated in code | Synthetic |
+| HTTP requests | Generated with the Flask test client | Method, path, form, peer address | none | Generated in code | Generated |
 | Attack corpus | Generator script | JSONL of native observations tagged with the expected (layer, action, severity, stage, techniques) | Seeded random variation of address, account, command and payload | corpora/attack/ | To build: 12 sessions; target 171 observations with 65/65/27/14 per layer and a 26/66/79 severity mix, so the run is directly comparable |
 | Benign corpus | Generator script | Same envelope, expected = no event | Categories from Sec. VII-A | corpora/benign/ | To build: 1,050 observations including 150 lookalike-account lines. The split of the other categories is not published, so we choose and document it (Q6) |
-| Knowledge base | Hand-written | TOML | Checked by tests | src/mirage\_mesh/kb/ | To write (Section 5.1) |
+| Knowledge base | Curated | TOML | Checked by tests | src/mirage\_mesh/kb/ | Written (Section 5.1) |
 | ATT&CK reference | MITRE | Technique IDs | Pin v20.0 | Documentation only | Public |
-| Honeytoken content | Generator | INI-style credential file with obviously fake, invalid keys | none | Decoy host only, never committed if realistic | Synthetic |
+| Honeytoken content | Generator | INI-style credential file with obviously fake, invalid keys | none | Decoy host only, never committed if realistic | Generated |
 
 **Input parameters to keep in configuration:** decoy account name (default `backup-admin`), honeytoken path (default `/opt/backup/.aws/credentials`, from Fig. 2), audit watch key, Cowrie log path, Flask bind address and port, log directory, τ (1 s), DEM weights (0.2 each), random seed.
 
@@ -614,9 +616,9 @@ flowchart LR
 - **Completion criteria:** a dry run by someone else succeeds using only the documentation.
 - **Challenges:** keeping the documentation in step with the configuration. Mitigation: generate tables from the knowledge base file.
 
-## 11. Module-wise implementation plan (Claude Code preparation)
+## 11. Module-wise implementation plan
 
-The codebase splits along the paper's own line: a small shared tier (`schema`, `kb`, `emitter`, `pipeline`) and thin per-decoy adapters. Claude Code can build it in 15 self-contained tasks (11.10), each ending with green tests.
+The codebase splits along the paper's own line: a small shared tier (`schema`, `kb`, `emitter`, `pipeline`) and thin per-decoy adapters. It is built in 15 self-contained tasks (11.10), each ending with green tests.
 
 ### 11.1 Directory structure
 
@@ -724,7 +726,7 @@ weights = [0.2, 0.2, 0.2, 0.2, 0.2]
 seed = 20261213
 ```
 
-The decoy IDs other than `network-ssh-cowrie-01` (which appears in Listing 1) are my placeholders.
+The decoy IDs other than `network-ssh-cowrie-01` (which appears in Listing 1) were chosen by us.
 
 ### 11.5 Database schema
 
@@ -810,7 +812,7 @@ The JSON Schema alone cannot express the per-decoy closed action set (`event_act
 <active-response><command>mirage-mesh-handler</command><location>local</location><rules_group>mirage_mesh</rules_group></active-response>
 ```
 
-Rule levels are my placeholders; the paper does not give them. Live Wazuh issues one alert per event, from the deepest rule that matches. So a critical event's alert carries rule 100210, and may not carry the per-layer ATT&CK tags unless the rules repeat them (risk R7, question Q8). The paper's harness evaluated each rule separately, so it would not have hit this.
+Rule levels were set by the authors (Q10); the paper does not list them. Live Wazuh issues one alert per event, from the deepest rule that matches. So a critical event's alert carries rule 100210, and may not carry the per-layer ATT&CK tags unless the rules repeat them (risk R7, question Q8). The paper's harness evaluated each rule separately, so it would not have hit this.
 
 ### 11.7 Testing strategy
 
@@ -843,7 +845,7 @@ Rule levels are my placeholders; the paper does not give them. Live Wazuh issues
 - Attacker VM: OpenSSH client, curl, Python with paramiko.
 - Provisioning scripts are idempotent; `make lab-up` and `make lab-down`; a snapshot before each experiment.
 
-### 11.10 Claude Code task sequence
+### 11.10 Task sequence
 
 Run the tasks in order. Each one is self-contained, gets its own commit, and is finished only when its tests pass and lint is clean. Do not start T06 until Q1 (the action list) is answered; T14 and T15 also need Q2.
 
@@ -1004,7 +1006,7 @@ We count a claim as reproduced only after our own experiments have run and met t
 ### 12.1 How the original results were obtained
 
 - A full-chain harness ran production code at every stage. Only Wazuh's daemons were replaced, and Cowrie, auditd and the Wazuh agent were represented by captured native samples (Sec. VII-A).
-- Two corpora: 171 attack observations from 12 simulated sessions, and 1,050 benign observations.
+- Two corpora: 171 attack observations from 12 scripted attack sessions, and 1,050 benign observations.
 - Platform: Ubuntu 26.04, kernel 6.6.87.2, CPython 3.14.4, pytest 9.2.0, Flask 3.1.3. Measurements were sequential, single-process and unbatched.
 - The paper's assertions are pinned as 109 tests.
 

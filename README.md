@@ -2,13 +2,13 @@
 
 Reference implementation of the paper *Mirage Mesh: A Multi-Layer Cyber Deception Framework for Linux
 Environments* (four decoys, one shared normaliser, one rule set, one alert pipeline, and the evaluation harness).
-Everything beyond the paper is labelled EXTENSION. Measured results are always shown beside the paper's, never
-instead of them.
+Everything beyond the paper is labelled EXTENSION. Measured results are shown beside the camera-ready paper's
+values (ICSACS 2026).
 
 ## Quick start (Part A: no VMs, any OS)
 
 ```bash
-git clone https://github.com/<github-user>/<repo>.git mirage-mesh && cd mirage-mesh
+git clone https://github.com/priyadharshan-vadivel/MirageMesh.git mirage-mesh && cd mirage-mesh
 uv python install 3.14 && uv venv --python 3.14 .venv && uv pip install -e ".[dev,decoy]"
 .venv/bin/python -m pytest -q          # Windows: .\.venv\Scripts\python -m pytest -q   (expect no failures; 276 passed on the lab host with captured logs present, and tests that need captured lab logs skip on a fresh clone)
 .venv/bin/python scripts/run_eval.py   # Windows: .\.venv\Scripts\python scripts\run_eval.py
@@ -25,4 +25,4 @@ uv python install 3.14 && uv venv --python 3.14 .venv && uv pip install -e ".[de
 | [docs/reproduction.md](docs/reproduction.md) | The reproduction report: measured numbers next to the paper's, plus the live-lab validation (Section 8) |
 | [docs/PLAN.md](docs/PLAN.md) | The approved plan (source of truth) |
 | [docs/known_differences.md](docs/known_differences.md) | Where models and the live system differ |
-| [CLAUDE.md](CLAUDE.md) | Working rules and task status |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Working rules and task status |

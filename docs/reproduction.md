@@ -184,15 +184,15 @@ Connected live round-trip summary (`n = 3`): **mean 502.2 ms**, **median 407.1 m
 
 ### 8.4 Live-lab findings and follow-up
 
-1. **Live Wazuh JSON decoder stringifies integers (`known_differences.md` #3 verified):** Across the 91 replay alerts, `source_port` arrived as JSON `str` in all 53 events where present (`None` in 38), while `mitre_techniques` remained a JSON `list` (91/91). When `1797247256061546306.json` reached `handler.py`, the fail-closed `AlertPipeline` dropped it (`DROP reason=invalid (source_port: '10479' not an integer in 0-65535)`). Follow-up: accept a numeric string for `source_port` at the Wazuh boundary (schema and pipeline review).
+1. **Live Wazuh JSON decoder stringifies integers (`known_differences.md` #3 verified):** Across the 91 replay alerts, `source_port` arrived as JSON `str` in all 53 events where present (`None` in 38), while `mitre_techniques` remained a JSON `list` (91/91). When `1797247256061546306.json` reached `handler.py`, the fail-closed `AlertPipeline` dropped it (`DROP reason=invalid (source_port: '10479' not an integer in 0-65535)`). **Fixed:** `AlertPipeline.parse_alert` now converts a decimal-string `source_port` to an int at the Wazuh boundary; other values are still rejected (`tests/pipeline/test_ar_boundary.py`).
 2. **Lab AR wrapper `cat > "$F"` waits for stdin EOF:** Wazuh 4.x stateful active response keeps stdin open until `wazuh-execd` terminates; the lab capture wrapper (`deploy/lab/ar/mirage_mesh_handler`) therefore held `handler.py` until execd restart/shutdown, yielding 4 AR captures (`3 ALERT`, `1 DROP` in `orchestration.log`).
 3. **Agent logcollector queue saturation under burst replay:** Rapid 206-step replay triggered `wazuh-logcollector: WARNING: Target 'agent' message queue is full (1024). Log lines may be lost.` at `11:24:38`, accounting for 91/263 emitted events reaching manager `alerts.json`. Follow-up: pace the replay or raise the agent queue size.
-4. **`fake_admin` wheel missing `templates/login.html`:** `GET/POST /admin` logged all 27 replay events (`28` total) to `software-fakeadmin-01.jsonl` before Jinja raised `TemplateNotFound: login.html` (HTTP 500). Follow-up: include `templates/` in the package data.
+4. **`fake_admin` wheel missing `templates/login.html`:** `GET/POST /admin` logged all 27 replay events (`28` total) to `software-fakeadmin-01.jsonl` before Jinja raised `TemplateNotFound: login.html` (HTTP 500). **Fixed:** the template is now in the package data (`pyproject.toml`, checked by `tests/pipeline/test_ar_boundary.py`).
 5. **Evidence & redaction:** `C:\lab\collect` (16 files), `corpora/samples/{authlog,auditd,cowrie}/captured/` (`audit.log`, `auth.log`, `cowrie.json`), and 3 verified real AR fixtures in `tests/fixtures/wazuh/` passed regex secret scanning with **0 leaks** (`LEAK_MATCHES=0`).
 
 ## 9. Phase II: decoy rotation and ATT&CK-based selection (EXTENSION)
 
-Phase II is implemented on branch `mirage-mesh-phase2` (under `phase2/`, package `mirage2`), with a presentation dashboard on branch `glow`. It covers milestones M0 to M4:
+Phase II is under development on branch `mirage-mesh-phase2` (under `phase2/`, package `mirage2`), with a presentation dashboard on branch `glow`. It covers milestones M0 to M4:
 
 | Milestone | Implemented |
 | --- | --- |
@@ -204,4 +204,4 @@ Phase II is implemented on branch `mirage-mesh-phase2` (under `phase2/`, package
 
 Results saved on the branch (`phase2/results/`): **442 tests passed**, and the end-to-end demo deploys all four layers, self-tests each one, stores alerts from the web decoy and rotates a layer after a Critical alert. Phase II runs on a sandbox backend that changes no real users, PAM, auditd rules or firewall settings; the Flask decoy is real and listens on `127.0.0.1`. The Linux backend is milestone M6.
 
-**Integration.** Phase I and Phase II share the 13-field event and are joined through `mirage2/phase1_adapter.py`. Merging Phase II into this repository and running it in the two-VM lab is the next step.
+**Status.** Phase II is still in development and stays on its own branch; it is not merged into this repository. Phase I and Phase II share the 13-field event, and `mirage2/phase1_adapter.py` is the single point where Phase II reads Phase I output.

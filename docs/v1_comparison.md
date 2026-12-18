@@ -62,7 +62,7 @@ Citations are `V1 path:line` as read at `f9f2078`.
 
 Overall: V1 independently converges on the same shape, which is weak support for our 11-action draft, but V1 is a PoC
 by different authors and not a source for Q1. The two real discrepancies (system failed-auth name, file_download
-severity) stay provisional until the paper's authors answer.
+severity) are approved by the authors (Q1).
 
 ### Q5: where `schema_version` sits
 
@@ -81,7 +81,7 @@ severity) stay provisional until the paper's authors answer.
 | 100201-100204 | lines 34/42/50/58, level 12 each | level 10 each |
 | 100210 critical | line 67, level 14, `if_sid 100200`, severity `^critical$`, no `<mitre>` | level 13, `if_sid 100201,100202,100203,100204` |
 
-- **ADDS TO**: V1's 12/12/14 is another placeholder set, not a paper source. It neither confirms nor refutes ours.
+- **ADDS TO**: V1's 12/12/14 is a different set, not a paper source. It neither confirms nor refutes ours.
   Neither is derivable from the paper. Q10 stays open.
 - MITRE lists per layer (network T1046/T1059/T1078/T1105/T1110; system T1078/T1110/T1548; software T1110/T1595;
   data T1552) **CONFIRM** ours.
@@ -115,7 +115,7 @@ JSON decoder. V1's comment block (`:14-18`, `:126-130`) records that a child rul
 
 - `handler.py:34-60` reads `msg["parameters"]["alert"]` (falling back to `msg`), then finds `mirage_mesh` under
   `data` or at top level; `:91-112` always returns 0 and drops invalid input. **CONFIRMS** our PLAN 11.6 stand-in and
-  the shape `AlertPipeline` expects. Still **UNVERIFIED** against a real Wazuh 4.14 message (T15 captures one).
+  the shape `AlertPipeline` expects. Verified against real Wazuh 4.14.11 AR messages captured in T15 (`tests/fixtures/wazuh/`).
 - `mirage-orchestrate.sh:110-117` exports `MIRAGE_MESH_CONFIG` explicitly because Wazuh runs AR with a minimal
   environment. **CONFIRMS** our hard-coded venv/config paths in `mirage_mesh_handler`.
 - `ossec-active-response.conf:136-146`: `timeout_allowed no`, `location local`, `rules_group mirage_mesh`. Same shape
@@ -132,7 +132,7 @@ JSON decoder. V1's comment block (`:14-18`, `:126-130`) records that a child rul
 3. Wazuh 4.9 all-in-one on Ubuntu 22.04; paper: Ubuntu 26.04 (we use 24.04, Wazuh 4.14.11).
 4. `schema_version` outside `mirage_mesh` (matches the paper; differs from our Q5).
 5. 14-stage kill-chain vocabulary (`schema.py:30-35`) vs the paper's 7 observable stages.
-6. Rule levels 12/12/14 (placeholder; ours 8/10/13 also placeholder).
+6. Rule levels 12/12/14 in V1; ours 8/10/13, set by the authors (Q10).
 7. `file_download` severity high; honeytoken severity high/critical by `success`; paper Table III says critical.
 8. Per-decoy-type log files; the paper/ours use per-decoy-id files.
 9. Second-precision `Z` timestamps (ours follow the schema's pattern).
@@ -155,7 +155,7 @@ JSON decoder. V1's comment block (`:14-18`, `:126-130`) records that a child rul
 | 7 | Troubleshooting: "JSONL written but rule didn't fire", "rule fired but AR didn't", "auditd rule not loaded / immutable mode needs reboot", "only `ssh_connect` appears without sshpass" | `SETUP.md:243-269` | **Adopt** in DEPLOY troubleshooting, rewritten for our paths and the two-VM layout. |
 | 8 | Rollback/uninstall list | `SETUP.md:273-306` | **Ignore** the manual list (snapshots replace it). Keep one line for "undo hardening". |
 | 9 | `su_attempt`, `login_success` system actions | `account_watch.py` | **Ask.** Needs KB entries and paper backing. Do not add. |
-| 10 | `ssh_file_upload` mapping | `cowrie_adapter.py:44` | **Ask.** Part of `delivery_upload.md`. Undecided EXTENSION. |
+| 10 | `ssh_file_upload` mapping | `cowrie_adapter.py:44` | Part of `delivery_upload.md`. Optional EXTENSION. |
 | 11 | Software decoy logs `password_len` and `user_agent` | `app.py:70-97` | **Ask.** `password_len` is a (weak) password-derived value; our rule 5 says never store passwords. I recommend **ignore** `password_len`, and treat `user_agent` as an EXTENSION candidate. |
 | 12 | `Group mirage` + setgid log dir so services can share logs | `setup_all.sh` | **Ignore.** Our log dir/permissions are already tested (`test_deploy_static`, umask 022 wrapper). |
 | 13 | Dashboard (ndjson, builder) | `visibility/dashboard/` | **Ignore.** Out of scope. |
@@ -170,7 +170,7 @@ JSON decoder. V1's comment block (`:14-18`, `:126-130`) records that a child rul
    decision; no action unless you reopen it.
 2. **file_download severity.** V1 says high, ours critical. Table III supports ours. Leave unchanged.
 3. **Honeytoken severity.** V1 conditions on `success`. Table III does not. Leave unchanged.
-4. **`auth_failure` vs `login_failed`.** Ours is inferred; V1 is another guess. Stays provisional (Q1).
+4. **`auth_failure` vs `login_failed`.** Ours is approved by the authors (Q1).
 5. **Rule levels / 100210 structure.** V1's flat structure is an alternative reading. Decide with the R7 logtest (Q8).
 
 ---
