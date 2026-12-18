@@ -1,5 +1,7 @@
 # Mirage Mesh: research analysis and project development plan
 
+> **Note (December 2026).** This is the original implementation plan, written before T15. Paper figures quoted here are from the submitted manuscript; the camera-ready paper (ICSACS 2026) and the measured results are in [reproduction.md](reproduction.md).
+
 Dec 13, 2026 · @Priyanwaram
 
 ## Research understanding summary (please confirm)

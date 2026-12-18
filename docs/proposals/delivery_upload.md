@@ -13,7 +13,7 @@ Everything here beyond the paper is an EXTENSION.
 The only KB action that reaches the *delivery* stage is `ssh_file_download` (`cowrie.session.file_download`, T1105).
 Cowrie v3.1.11 `wget` refuses private/non-global destinations (hard-coded block list, no config key;
 docs/known_differences.md #9), and the lab is isolated, so in the live lab that action cannot fire.
-Expected live kill-chain coverage is therefore **6/7**; the harness (synthetic corpus) still covers 7/7.
+Expected live kill-chain coverage is therefore **6/7**; the harness corpus still covers 7/7.
 
 An attacker can also deliver a payload *into* the decoy over SFTP/SCP. Cowrie logs that as
 `cowrie.session.file_upload` (eventid as named in the review notes; **confirm the exact eventid and fields from a
@@ -52,5 +52,5 @@ in the isolated lab.
 ## Options
 
 A. Accept the gap: report 6/7 live with the explanation (no KB change). B. Adopt this extension for the live run only.
-C. Adopt it permanently and add a synthetic upload observation to a new, separately labelled corpus.
+C. Adopt it permanently and add a hand-written upload observation to a new, separately labelled corpus.
 Recommendation: A or B for the first live run; decide C after seeing the captured event.

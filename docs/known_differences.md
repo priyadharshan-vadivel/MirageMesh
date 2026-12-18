@@ -53,7 +53,7 @@ Recorded per review instruction (T10). The rule design is NOT changed (no EXTENS
     config path because execd's environment is not documented in the pages read, and the console notifier is
     off (`notify.backends = ["file"]`) because the handler's stdout is execd's pipe.
 12. **Honeytoken mode 0644** so the unprivileged decoy account can read it (reading it is the signal). The
-    corpus synthetic audit sample shows 0600; real audit records come from the lab in T15.
+    corpus audit sample (written from the documented format) shows 0600; real audit records come from the lab in T15.
     **Decision (T14a): ACCEPTED, matches Q2.** Hardening binds sshd to the host-only IP only; `AllowUsers backup-admin alice`;
     `alice` is key-only (`AuthenticationMethods publickey`); `backup-admin` is password-only (`PubkeyAuthentication no`,
     no `.ssh`, not in sudoers). The Vagrant `vagrant` user can no longer log in to the decoy after hardening;

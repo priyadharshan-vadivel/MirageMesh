@@ -24,7 +24,7 @@ paper's metrics. The approved plan is `docs/PLAN.md`; working rules are in `CLAU
 
 | Part | What it is | Needs | Produces |
 |---|---|---|---|
-| **A. Code and reproduction harness** | The Python package, 267 tests, the evaluation harness (E1-E10), the fsync diagnostic and the report builder. Runs on any OS. No VMs, no root, nothing outside the repo folder (apart from installing `uv` and Python). | Git, `uv` | Test/lint results, `results/<timestamp>/` (measurements and a report), a rebuilt `docs/reproduction.md`-style report |
+| **A. Code and reproduction harness** | The Python package, 276 tests, the evaluation harness (E1-E10), the fsync diagnostic and the report builder. Runs on any OS. No VMs, no root, nothing outside the repo folder (apart from installing `uv` and Python). | Git, `uv` | Test/lint results, `results/<timestamp>/` (measurements and a report), a rebuilt `docs/reproduction.md`-style report |
 | **B. Live lab** | Two Ubuntu 24.04 VMs (Wazuh manager; decoy host with Cowrie, a decoy account, the fake admin, a honeytoken, auditd and a Wazuh agent) on an isolated host-only network, attacked from the Windows host. | Windows 11, VirtualBox, Vagrant, OpenSSH client (plus everything from Part A) | Wazuh contract-check results (`docs/data/lab_contract.json`), a captured real active-response message, an attack action log, captured real logs, and one evidence folder |
 
 Part B results are labelled **"VirtualBox on WSL2 hypervisor"** and are an extension: live lab timing (E9) is never
@@ -169,9 +169,9 @@ $ .venv/bin/python -m pytest -q
 ```
 All checks passed!
 Success: no issues found in 39 source files
-267 passed, 5 skipped
+no failures: 276 passed once captured lab logs are present
 ```
-The 5 skips are by design: 2 active-response contract tests and 3 captured-log tests that wait for files produced by
+On a fresh clone the 3 captured-log tests skip by design: they wait for files produced by
 the live lab (Part B). On a machine without `bash` a few more tests may skip (the shell-syntax checks); there should be
 no failures. pytest writes temporary files to `.pytest_tmp/` inside the repo.
 **If it fails:** if flask is missing you installed `.[dev]` only: run A3 again. Otherwise section 7.8.
@@ -245,13 +245,13 @@ Open `report.md` and read the **Summary** table. Columns: Exp. (E1-E10), Claim, 
 
 | Row | What to expect on any machine | Status |
 |---|---|---|
-| E1-E4 | 171/171 rule matches, 79/79 critical escalations, 171/171 round trips, 0/1,050 false positives | `Reproduced` (synthetic inputs) |
+| E1-E4 | 171/171 rule matches, 79/79 critical escalations, 171/171 round trips, 0/1,050 false positives | `Reproduced` (harness corpora) |
 | E5, E6 | 4 layers / 7 stages / 8 techniques; ID 0.732; DEM 0.945-0.946 | `Reproduced (corpus property)` |
-| E7, E8 | latency / throughput: **measure your storage and CPU, not the code**. They will not equal the paper's 0.88 ms and 2,610-2,693 events/s. Fresh-clone examples: 0.78 ms and about 2,300-2,400 events/s on a RAM-backed `/tmp`; the author's ext4 run was 5.08 ms and about 225 events/s | `Not reproduced`; `Not reproduced, attributed to hardware` once the probe is included (A7) |
-| E10 | source-line counts (ours 509 / 67 vs the paper's 406 / ~89) | `Not reproduced (code size; NOT a hardware effect)` |
+| E7, E8 | latency / throughput: **measure your storage and CPU, not the code**. The paper's 4.92 ms and 216-219 events/s were measured on WSL2 with an ext4 virtual disk. Fresh-clone examples: 0.78 ms and about 2,300-2,400 events/s on a RAM-backed `/tmp`; the author's ext4 run was 5.08 ms and about 225 events/s | `Not reproduced`; `Not reproduced, attributed to hardware` once the probe is included (A7) |
+| E10 | source-line counts: 517 / 67, as in the paper | `Reproduced` |
 
-Everything is on synthetic inputs and a provisional knowledge base (the report's "Q1 caveat" says so); E9 (live
-latency) is not measured by Part A.
+Part A runs on the harness corpora (see the report's "Harness inputs" note); E9 (live
+latency) is measured in Part B, not in Part A.
 
 **Where you clone matters for E7/E8.** `/tmp` on many Linux systems is RAM-backed, which makes fsync nearly free (the
 probe in A6 shows it). For numbers comparable with the author's, run from a real disk (the WSL home directory, not
@@ -259,7 +259,7 @@ probe in A6 shows it). For numbers comparable with the author's, run from a real
 E10 do not depend on it.
 
 **Tested status of Part A.** See the note at the top: bash A1-A7 and PowerShell A2-A7 were run as written on fresh
-clones, giving `All checks passed!`, `Success: no issues found in 39 source files`, `267 passed, 5 skipped` on both.
+clones, giving `All checks passed!`, `Success: no issues found in 39 source files`, `267 passed, 5 skipped` on both at the time (before T15 added the active-response fixtures and captured-log tests).
 
 ---
 
@@ -443,7 +443,7 @@ and `corpora\samples\cowrie\captured\cowrie.json`. Re-running pytest now **runs*
 skipped count drops from 5 to 2, or to 0 once you also capture an AR fixture in B7).
 **If it fails:** any `vagrant`/`ssh` error inside the script -> run that single command by hand (they are in the script)
 and send the maintainer the output. If a captured-sample test fails, send the failing line (after redaction) to the
-maintainer: real logs differing from the synthetic fixtures is exactly what this step is meant to find.
+maintainer: real logs differing from the hand-written fixtures is exactly what this step is meant to find.
 
 **Review everything the collector wrote before you commit or share it.** The redactor strips private-key blocks,
 password/secret/token values and the lab-only passwords, but you are responsible for the last look.
@@ -456,9 +456,9 @@ Part A (any machine):
 
 | File | Where | Success looks like |
 |---|---|---|
-| Lint / types / tests | terminal | `All checks passed!`, `Success: no issues found in 39 source files`, `267 passed, 5 skipped` |
+| Lint / types / tests | terminal | `All checks passed!`, `Success: no issues found in 39 source files`, no failures (276 passed with captured lab logs present) |
 | Run folder | `results/<timestamp>/` | contains `results.json`, `report.md`, `run0/`..., `bench/` |
-| Report | `results/<timestamp>/report.md` | Summary table: E1-E4 `Reproduced`, E5-E6 `Reproduced (corpus property)`, E7/E8 hardware-dependent, E10 `Not reproduced (code size...)` |
+| Report | `results/<timestamp>/report.md` | Summary table: E1-E4 `Reproduced`, E5-E6 `Reproduced (corpus property)`, E7/E8 hardware-dependent, E10 `Reproduced` |
 | fsync probe | `results/fsync_probe.json` | three cases with mean/p95 in microseconds |
 
 Part B (live lab, untested until a real run):

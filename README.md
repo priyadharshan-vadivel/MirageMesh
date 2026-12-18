@@ -2,8 +2,8 @@
 
 Reference implementation of the paper *Mirage Mesh: A Multi-Layer Cyber Deception Framework for Linux
 Environments* (four decoys, one shared normaliser, one rule set, one alert pipeline, and the evaluation harness).
-Everything beyond the paper is labelled EXTENSION. Measured results are always shown beside the paper's, never
-instead of them.
+Everything beyond the paper is labelled EXTENSION. Measured results are shown beside the camera-ready paper's
+values (ICSACS 2026).
 
 ## Quick start (Part A: no VMs, any OS)
 
