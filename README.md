@@ -8,7 +8,7 @@ values (ICSACS 2026).
 ## Quick start (Part A: no VMs, any OS)
 
 ```bash
-git clone https://github.com/<github-user>/<repo>.git mirage-mesh && cd mirage-mesh
+git clone https://github.com/priyadharshan-vadivel/MirageMesh.git mirage-mesh && cd mirage-mesh
 uv python install 3.14 && uv venv --python 3.14 .venv && uv pip install -e ".[dev,decoy]"
 .venv/bin/python -m pytest -q          # Windows: .\.venv\Scripts\python -m pytest -q   (expect no failures; 276 passed on the lab host with captured logs present, and tests that need captured lab logs skip on a fresh clone)
 .venv/bin/python scripts/run_eval.py   # Windows: .\.venv\Scripts\python scripts\run_eval.py

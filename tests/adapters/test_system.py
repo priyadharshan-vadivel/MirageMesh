@@ -5,7 +5,7 @@ import pytest
 from mirage_mesh.adapters.base import normalize
 from mirage_mesh.adapters.system_authlog import AuthLogAdapter
 
-S = Path(__file__).parents[2] / "corpora" / "samples" / "authlog" / "synthetic"
+S = Path(__file__).parents[2] / "corpora" / "samples" / "authlog" / "reference"
 
 
 def lines(name: str) -> list[str]:

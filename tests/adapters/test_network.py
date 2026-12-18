@@ -7,7 +7,7 @@ from mirage_mesh.adapters.base import normalize
 from mirage_mesh.adapters.network_cowrie import CowrieAdapter
 from mirage_mesh.schema.errors import SchemaValidationError
 
-SAMPLES = Path(__file__).parents[2] / "corpora" / "samples" / "cowrie" / "synthetic"
+SAMPLES = Path(__file__).parents[2] / "corpora" / "samples" / "cowrie" / "reference"
 
 EXPECTED = {
     "session_connect.json": ("ssh_connect", "medium"),

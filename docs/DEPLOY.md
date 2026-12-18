@@ -10,7 +10,7 @@ installer command in A1 was not re-run there because uv was already installed. *
 by anyone yet**: every Part B step is "untested until a real lab run". Where a step fails, section 7 says what to
 collect and send to the maintainer; do not patch around a failure silently.
 
-Placeholders: `<github-user>/<repo>` is the private GitHub repository you were invited to.
+Repository: `https://github.com/priyadharshan-vadivel/MirageMesh.git`.
 Commands marked `PS>` are Windows PowerShell, `$` are bash (Linux, macOS, WSL, Git Bash).
 
 ---
@@ -371,8 +371,8 @@ PS> scp -o StrictHostKeyChecking=accept-new -i $k results\contract_events.jsonl 
 PS> powershell -ExecutionPolicy Bypass -File deploy\lab\windows\lab-ssh.ps1 wazuh "sudo python3 /usr/local/bin/wazuh_logtest.py /tmp/contract_events.jsonl /tmp/logtest.jsonl --probe"
 ```
 **Expected result of the probe:** one JSON reply from Wazuh's logtest for the first event, showing a matched rule
-(100200-100210). **Read it before continuing.** The request layout this script sends is the one part of the logtest
-protocol that was not verified against Wazuh's source.
+(100200-100210). **Read it before continuing.** The request layout this script sends was verified on Wazuh 4.14.11 in the T15 lab
+(probe reply: `"error": 0`, decoder `json`, rule 100201).
 **If it fails:** an error about the request, or no rule -> [logtest probe errors](#ts-logtest). Stop here and send the
 output to the maintainer; do not edit results by hand.
 
@@ -443,7 +443,7 @@ and `corpora\samples\cowrie\captured\cowrie.json`. Re-running pytest now **runs*
 skipped count drops from 5 to 2, or to 0 once you also capture an AR fixture in B7).
 **If it fails:** any `vagrant`/`ssh` error inside the script -> run that single command by hand (they are in the script)
 and send the maintainer the output. If a captured-sample test fails, send the failing line (after redaction) to the
-maintainer: real logs differing from the hand-written fixtures is exactly what this step is meant to find.
+maintainer: real logs differing from the fixtures written from the documented formats is exactly what this step is meant to find.
 
 **Review everything the collector wrote before you commit or share it.** The redactor strips private-key blocks,
 password/secret/token values and the lab-only passwords, but you are responsible for the last look.
@@ -505,7 +505,7 @@ General: run `scripts\lab_collect.ps1` and send the folder to the maintainer. Pa
 **`wazuh_logtest.py --probe` errors**
 * `FileNotFoundError` / connection refused on `/var/ossec/queue/sockets/logtest`: the manager is not running or logtest is disabled (`<rule_test><enabled>` in ossec.conf, summary of the testing page). `sudo ls -l /var/ossec/queue/sockets/`.
 * `PermissionError`: run with `sudo`.
-* An `"error"` field in the JSON reply, or a request-format complaint: **the request layout is the unverified part**. Do not edit results by hand. Send the maintainer the full probe output (`logtest-probe.txt` from `lab_collect.ps1`). Fallback that needs no request format: `sudo /var/ossec/bin/wazuh-logtest`, paste one line from `contract_events.jsonl`, and note the rule it reports.
+* An `"error"` field in the JSON reply, or a request-format complaint: check the Wazuh version first (the layout was verified on 4.14.11 in T15). Do not edit results by hand. Send the maintainer the full probe output (`logtest-probe.txt` from `lab_collect.ps1`). Fallback that needs no request format: `sudo /var/ossec/bin/wazuh-logtest`, paste one line from `contract_events.jsonl`, and note the rule it reports.
 * Reply shows no rule for any line: rules not loaded. `sudo /var/ossec/bin/wazuh-analysisd -t` (from memory) prints rule-file errors; check `/var/ossec/etc/rules/mirage_mesh_rules.xml` exists and the manager was restarted.
 * Timeouts after many lines: the script reuses one session token; if it fails mid-run, rerun the whole file (the output file is rewritten).
 

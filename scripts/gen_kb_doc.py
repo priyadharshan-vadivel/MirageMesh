@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 rows = [
     "# Knowledge base (generated; edit kb/knowledge_base.toml, then run scripts/gen_kb_doc.py)",
     "",
-    "PROVISIONAL (open question Q1).",
+    "Approved by the authors (Q1).",
     "",
     "| Decoy type | Action | Native trigger | Class | Severity | Stage | Techniques |",
     "| --- | --- | --- | --- | --- | --- | --- |",

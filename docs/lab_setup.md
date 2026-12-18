@@ -40,7 +40,7 @@ rows say "summary". Rows marked verbatim come from raw source files or JSON.
 | Active response | `<command>` (name, executable, `timeout_allowed no`) + `<active-response>` (`location local`, `rules_group`) | Summary of the Wazuh `commands` / `active-response` reference pages. `local` = runs on the agent that generated the event. |
 | AR stdin | one JSON line, keys `version`, `origin`, `command`, `parameters{extra_args,alert,program}` | Summary of the custom-AR page; execd.c (v4.14.11, verbatim) writes `cJSON` + `\n` to the script's stdin and starts it with **no argv beyond its path**. Whether execd passes environment variables: **not determinable from execd.c**; the wrapper hard-codes paths instead. |
 | Logtest socket | `/var/ossec/queue/sockets/logtest`, 4-byte little-endian length prefix | Verbatim: `framework/wazuh/core/common.py` (`LOGTEST_SOCKET`) and `wazuh_socket.py` (`pack("<I", ...)`) at tag v4.14.11. |
-| Logtest request JSON | `{"version":1,"command":"log_processing","parameters":{event,log_format,location,token}}` | **NOT verified from any fetched source.** `wazuh_logtest.py --probe` prints the raw reply for one line first. If it errors, stop and tell me; do not hand-edit results. |
+| Logtest request JSON | `{"version":1,"command":"log_processing","parameters":{event,log_format,location,token}}` | **Verified in T15** on `wazuh-manager 4.14.11-1`: the probe returned `"error": 0`, decoder `json`, rule 100201. `wazuh_logtest.py --probe` still prints the raw reply for one line first. |
 | API default password | not used | Package installs generate the password; I use the root-only socket instead. |
 | Cowrie | tag **v3.1.11** (2026-12-07), `pip install` of the tagged clone, `cowrie init` once | Verbatim JSON from the GitHub API; `requires-python >=3.11` (24.04 ships 3.12); `cowrie init` refuses to overwrite (guarded). |
 | Cowrie JSON log | `var/log/cowrie/cowrie.json` under the working dir `/opt/cowrie-run` | Verbatim from v3.1.11 `cowrie.cfg.dist` (`[output_jsonlog] logfile = ${honeypot:log_path}/cowrie.json`, `log_path = var/log/cowrie`). |
@@ -201,7 +201,7 @@ General: run `scripts\lab_collect.ps1` and send the folder. Paths below are on t
 **`wazuh_logtest.py --probe` errors**
 * `FileNotFoundError` / connection refused on `/var/ossec/queue/sockets/logtest`: the manager is not running or logtest is disabled (`<rule_test><enabled>` in ossec.conf, summary of the testing page). `sudo ls -l /var/ossec/queue/sockets/`.
 * `PermissionError`: run with `sudo`.
-* An `"error"` field in the JSON reply, or a request-format complaint: **the request layout is the unverified part**. Do not edit results by hand. Send me the full probe output (`logtest-probe.txt` from `lab_collect.ps1`). Fallback that needs no request format: `sudo /var/ossec/bin/wazuh-logtest`, paste one line from `contract_events.jsonl`, and note the rule it reports.
+* An `"error"` field in the JSON reply, or a request-format complaint: check the Wazuh version first (the layout was verified on 4.14.11 in T15). Do not edit results by hand. Send me the full probe output (`logtest-probe.txt` from `lab_collect.ps1`). Fallback that needs no request format: `sudo /var/ossec/bin/wazuh-logtest`, paste one line from `contract_events.jsonl`, and note the rule it reports.
 * Reply shows no rule for any line: rules not loaded. `sudo /var/ossec/bin/wazuh-analysisd -t` (from memory) prints rule-file errors; check `/var/ossec/etc/rules/mirage_mesh_rules.xml` exists and the manager was restarted.
 * Timeouts after many lines: the script reuses one session token; if it fails mid-run, rerun the whole file (the output file is rewritten).
 
@@ -221,5 +221,5 @@ Work down the chain; the first step that fails is the culprit.
 - Box download or `box_architecture`: `vagrant box add bento/ubuntu-24.04 --box-version 202510.26.0 --provider virtualbox --architecture amd64`.
 - VirtualBox host-only creation can prompt for UAC; allow it. If it refuses 192.168.60.x, tell me the exact error.
 - `cowrie init` or `pip install` of Cowrie failing (build deps) shows in the `vagrant up` log; send it.
-- Wazuh `<active-response>` not firing: check rule group semantics (`rules_group` partial matching is unverified).
+- Wazuh `<active-response>` not firing: check rule group semantics (`rules_group` on the shared group fired active response in T15).
 - Slow boots and slow fsync are expected under VirtualBox on a WSL2 hypervisor; do not treat them as findings.

@@ -5,7 +5,7 @@ import pytest
 from mirage_mesh.adapters.base import normalize
 from mirage_mesh.adapters.data_auditd import AuditGrouper, DataAuditdAdapter, parse_record
 
-S = Path(__file__).parents[2] / "corpora" / "samples" / "auditd" / "synthetic"
+S = Path(__file__).parents[2] / "corpora" / "samples" / "auditd" / "reference"
 
 
 def text(name: str) -> str:

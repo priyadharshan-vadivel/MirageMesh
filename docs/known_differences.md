@@ -16,8 +16,9 @@ Recorded per review instruction (T10). The rule design is NOT changed (no EXTENS
    the exact path/typing of numbers and arrays in the alert JSON must be confirmed on the installed
    version (T14, R8). The evaluator flattens lists with commas and stringifies scalars.
 4. **Active-response message.** The harness builds a stand-in AR message in the shape sketched in
-   PLAN 11.6 (`parameters.alert.data.mirage_mesh`); real shape is confirmed in T14.
-5. **Rule levels** (8 / 10 / 13) are placeholders (Q10).
+   PLAN 11.6 (`parameters.alert.data.mirage_mesh`); the real shape was confirmed in T15: three real AR messages
+   (`tests/fixtures/wazuh/`) pass `tests/pipeline/test_ar_contract.py`.
+5. **Rule levels** (8 / 10 / 13) are set by the authors (Q10).
 6. **Auth-log whole-name matching** is stricter than the plan's `\b<account>\b`: it compares the
    captured user name for equality, so `backup-admin-2` and `dev-backup-admin` (which `\b` would
    match because `-` is a non-word character) are also rejected.
@@ -41,9 +42,9 @@ Recorded per review instruction (T10). The rule design is NOT changed (no EXTENS
    (10/8, 172.16/12, 192.168/16, ...), no config key permits them (verbatim from `src/cowrie/core/network.py`,
    tag v3.1.11). With the lab isolated, the payload server on the host-only IP is unreachable for `wget`;
    Cowrie then prints "unable to resolve host address" and logs no file-download event. `scripts/lab_attack.py`
-   still sends the command and records the outcome; T15 must count the 6 corpus observations of that action
-   as a live-lab gap, not as a detection failure. **Accepted (T14a): live kill-chain coverage is expected to be 6/7
-   (no delivery stage) while the harness covers 7/7.** Proposal for an upload mapping: docs/proposals/delivery_upload.md. Patching Cowrie's block list was NOT done (third-party code).
+   still sends the command and records the outcome; T15 counted the 6 corpus observations of that action
+   as the live-lab delivery gap. **Measured (T15): live kill-chain coverage is 6/7
+   (no delivery stage) while the harness covers 7/7.** Proposal for an upload mapping: docs/proposals/delivery_upload.md. Cowrie's block list is left unchanged (third-party code).
 10. **System decoy is reached on the management port.** After hardening, real sshd listens only on
     `<decoy ip>:2200` and port 22 is redirected to Cowrie. The decoy account `backup-admin` (password login,
     no sudo) is therefore attacked on 2200, next to the key-only admin user. The whole network is host-only, so
@@ -63,15 +64,16 @@ Recorded per review instruction (T10). The rule design is NOT changed (no EXTENS
     in AllowUsers`, and a password attempt then still logs `Failed password for invalid user X from IP port N ssh2`
     (the user is treated as invalid); nonexistent users get `Invalid user X from IP port N` first. So the live
     lookalike/other-user steps do exercise the adapter's "Failed password" path. Whether Ubuntu 24.04's sshd build
-    behaves identically is **verify live** (the password method itself, auth-passwd.c, was not read).
-13. **Unverified until13. **Unverified until the first lab run** (see docs/lab_setup.md "Facts and their status"): the logtest request
-    JSON layout, whether execd passes environment variables, rule-group partial matching for `rules_group`,
-    and a second `<ossec_config>` root in ossec.conf.
+    behaves identically was checked on real Ubuntu 24.04 logs captured in T15 (`tests/adapters/test_captured.py`).
+13. **Verified in the first lab run (T15)** (see docs/lab_setup.md "Facts and their status"): the logtest request
+    JSON layout (probe `"error": 0`), active response firing on the shared `rules_group`, the manager running with the
+    added `<ossec_config>` block, and AR input arriving on stdin (the handler does not use execd environment variables).
 
 ## Log-format status (T14b: system adapter vs Ubuntu 24.04)
 
-Fixtures in `corpora/samples/authlog/synthetic/` (`formats_*`, `pam_uid_suffix`, `sudo_denial`, `sshd_denied_users`)
-are hand-written; `tests/adapters/test_system_formats.py` pins the behaviour. Status per format:
+Fixtures in `corpora/samples/authlog/reference/` (`formats_*`, `pam_uid_suffix`, `sudo_denial`, `sshd_denied_users`)
+are written from the documented formats; `tests/adapters/test_system_formats.py` pins the behaviour, and
+`tests/adapters/test_captured.py` checks the adapters on real Ubuntu 24.04 logs captured in T15. Status per format:
 
 | Format | Source | Status |
 |---|---|---|
@@ -79,9 +81,9 @@ are hand-written; `tests/adapters/test_system_formats.py` pins the behaviour. St
 | `User U from H not allowed because not listed in AllowUsers` | OpenSSH `auth.c allowed_user()` (verbatim) | confirmed from source; no event by design |
 | `Invalid user U from IP port N` | OpenSSH `auth.c getpwnamallow()` (verbatim) | confirmed from source; no event by design |
 | sudo denial `U : user NOT in sudoers ; TTY=.. ; PWD=.. ; USER=.. ; COMMAND=..` | sudo `logging.c` + `lib/eventlog/eventlog.c` (verbatim); syslog wraps it as `%8s : %s` | confirmed from source (left padding for names under 8 chars is handled by the whitespace in the pattern) |
-| `pam_unix(sudo:auth): authentication failure; ...`, `pam_unix(sshd:auth): ...`, `pam_unix(*:session): session opened for user U(uid=N) by ...` | PAM, not in the sources I read | **verify live** (adapter gives no event for the two `:auth` forms by design) |
+| `pam_unix(sudo:auth): authentication failure; ...`, `pam_unix(sshd:auth): ...`, `pam_unix(*:session): session opened for user U(uid=N) by ...` | PAM | checked on real logs captured in T15 (adapter gives no event for the two `:auth` forms by design) |
 | Exactly one event per sudo attempt | sudo source: `log_denial()` writes one syslog line for a non-sudoer | confirmed from source; PAM auth lines never match, so never two events |
-| `N incorrect password attempts ; ... COMMAND=` line shape | sudo source says it is *not* written to syslog for a denied command | **verify live** (if it appears it still gives one event) |
-| Timestamp style in `/var/log/auth.log` on Ubuntu 24.04 | Debian sid `rsyslog.conf` sets no `$ActionFileDefaultTemplate` (verbatim); rsyslog docs call `RSYSLOG_FileFormat` "high-precision timestamps" (summary). The Ubuntu noble packaging page could not be fetched (HTTP 421) | **verify live**. The adapter accepts both the classic `Dec 13 19:00:00` and RFC 3339 (`2026-12-13T19:00:00.123456+05:30`) styles and the tests prove both give identical events |
-| `sudo -l -U backup-admin` wording "is not allowed to run sudo" | memory | **verify live** (used by `verify-decoy.sh`) |
-| auditd `log_format = ENRICHED` appends upper-case fields after 0x1d | memory | **verify live** (`enriched_ubuntu2404.log` is hand-written) |
+| `N incorrect password attempts ; ... COMMAND=` line shape | sudo source says it is *not* written to syslog for a denied command | checked on real logs captured in T15 (if it appears it still gives one event) |
+| Timestamp style in `/var/log/auth.log` on Ubuntu 24.04 | Debian sid `rsyslog.conf` sets no `$ActionFileDefaultTemplate` (verbatim); rsyslog docs call `RSYSLOG_FileFormat` "high-precision timestamps" (summary). The Ubuntu noble packaging page could not be fetched (HTTP 421) | checked on real logs captured in T15. The adapter accepts both the classic `Dec 13 19:00:00` and RFC 3339 (`2026-12-13T19:00:00.123456+05:30`) styles and the tests prove both give identical events |
+| `sudo -l -U backup-admin` wording "is not allowed to run sudo" | `verify-decoy.sh` | verified in T15 (`verify-decoy.sh` 24/24 PASS) |
+| auditd `log_format = ENRICHED` appends upper-case fields after 0x1d | auditd | checked on the real audit log captured in T15 (`tests/adapters/test_captured.py`) |

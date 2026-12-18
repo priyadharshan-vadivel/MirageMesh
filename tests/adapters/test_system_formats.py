@@ -1,4 +1,4 @@
-"""System adapter vs Ubuntu 24.04 log forms. Fixtures are hand-written from OpenSSH/sudo source strings
+"""System adapter vs Ubuntu 24.04 log forms. Fixtures are written from OpenSSH/sudo source strings
 (docs/known_differences.md lists what still needs a live capture)."""
 
 from pathlib import Path
@@ -8,7 +8,7 @@ import pytest
 from mirage_mesh.adapters.base import normalize
 from mirage_mesh.adapters.system_authlog import AuthLogAdapter
 
-S = Path(__file__).parents[2] / "corpora" / "samples" / "authlog" / "synthetic"
+S = Path(__file__).parents[2] / "corpora" / "samples" / "authlog" / "reference"
 
 
 def run(name: str) -> list[tuple[str, str | None]]:
