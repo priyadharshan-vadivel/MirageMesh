@@ -616,9 +616,9 @@ flowchart LR
 - **Completion criteria:** a dry run by someone else succeeds using only the documentation.
 - **Challenges:** keeping the documentation in step with the configuration. Mitigation: generate tables from the knowledge base file.
 
-## 11. Module-wise implementation plan (Claude Code preparation)
+## 11. Module-wise implementation plan
 
-The codebase splits along the paper's own line: a small shared tier (`schema`, `kb`, `emitter`, `pipeline`) and thin per-decoy adapters. Claude Code can build it in 15 self-contained tasks (11.10), each ending with green tests.
+The codebase splits along the paper's own line: a small shared tier (`schema`, `kb`, `emitter`, `pipeline`) and thin per-decoy adapters. It is built in 15 self-contained tasks (11.10), each ending with green tests.
 
 ### 11.1 Directory structure
 
@@ -845,7 +845,7 @@ Rule levels were set by the authors (Q10); the paper does not list them. Live Wa
 - Attacker VM: OpenSSH client, curl, Python with paramiko.
 - Provisioning scripts are idempotent; `make lab-up` and `make lab-down`; a snapshot before each experiment.
 
-### 11.10 Claude Code task sequence
+### 11.10 Task sequence
 
 Run the tasks in order. Each one is self-contained, gets its own commit, and is finished only when its tests pass and lint is clean. Do not start T06 until Q1 (the action list) is answered; T14 and T15 also need Q2.
 

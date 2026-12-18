@@ -1,6 +1,6 @@
 # Deploying Mirage Mesh RI on a new machine
 
-Everything you need to set the project up and run it **without help and without Claude Code**. Read section 1, then
+Everything you need to set the project up and run it **without help**. Read section 1, then
 follow Part A (code and harness) and, if you want the live lab, Part B.
 
 **What was tested.** Part A, bash commands A1-A7, were run exactly as written on a fresh clone in a new shell, with no reuse
@@ -20,7 +20,7 @@ Commands marked `PS>` are Windows PowerShell, `$` are bash (Linux, macOS, WSL, G
 Mirage Mesh RI is a reference implementation of the paper *Mirage Mesh: A Multi-Layer Cyber Deception Framework
 for Linux Environments*. Four decoys (network SSH honeypot, a decoy system account, a fake admin web page, a
 honeytoken file) feed one normaliser, one rule set and one alert pipeline, and an evaluation harness measures the
-paper's metrics. The approved plan is `docs/PLAN.md`; working rules are in `CLAUDE.md`.
+paper's metrics. The approved plan is `docs/PLAN.md`; working rules are in `docs/DEVELOPMENT.md`.
 
 | Part | What it is | Needs | Produces |
 |---|---|---|---|
@@ -616,6 +616,6 @@ instead appear under `list hostonlynets`; the same care applies. This exact remo
   (redacted by the collector, but check): they contain lab IPs, user names and attacker input. Commit them only after
   reading them.
 - **Do not change the research method.** The paper's algorithms, schema, severities, rule IDs and equations are fixed
-  (`CLAUDE.md`); anything beyond the paper is labelled EXTENSION.
+  (`docs/DEVELOPMENT.md`); anything beyond the paper is labelled EXTENSION.
 - **Report numbers honestly.** Show measured numbers next to the paper's, never instead of them, and label lab timings
   "VirtualBox on WSL2 hypervisor".

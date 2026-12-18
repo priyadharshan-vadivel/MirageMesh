@@ -25,4 +25,4 @@ uv python install 3.14 && uv venv --python 3.14 .venv && uv pip install -e ".[de
 | [docs/reproduction.md](docs/reproduction.md) | The reproduction report: measured numbers next to the paper's, plus the live-lab validation (Section 8) |
 | [docs/PLAN.md](docs/PLAN.md) | The approved plan (source of truth) |
 | [docs/known_differences.md](docs/known_differences.md) | Where models and the live system differ |
-| [CLAUDE.md](CLAUDE.md) | Working rules and task status |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Working rules and task status |

@@ -14,7 +14,9 @@ Recorded per review instruction (T10). The rule design is NOT changed (no EXTENS
    (`wazuh-logtest` over every corpus event; risk R11).
 3. **Field naming.** Rules refer to `mirage_mesh.*`; live Wazuh JSON-decodes under `data.` and
    the exact path/typing of numbers and arrays in the alert JSON must be confirmed on the installed
-   version (T14, R8). The evaluator flattens lists with commas and stringifies scalars.
+   version (T14, R8). The evaluator flattens lists with commas and stringifies scalars. Seen live in T15:
+   `source_port` arrives as a string; `AlertPipeline.parse_alert` now converts a decimal-string port back
+   to an int at the SIEM boundary (anything else is still rejected; `tests/pipeline/test_ar_boundary.py`).
 4. **Active-response message.** The harness builds a stand-in AR message in the shape sketched in
    PLAN 11.6 (`parameters.alert.data.mirage_mesh`); the real shape was confirmed in T15: three real AR messages
    (`tests/fixtures/wazuh/`) pass `tests/pipeline/test_ar_contract.py`.

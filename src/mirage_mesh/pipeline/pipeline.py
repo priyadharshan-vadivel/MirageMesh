@@ -9,6 +9,7 @@ passed to a shell, ``eval`` or a format string.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
@@ -28,6 +29,8 @@ class Result:
     notified: bool
     reason: str | None = None  # why the input was dropped
 
+
+_PORT = re.compile(r"[0-9]{1,5}")
 
 def _short(value: object) -> str:
     return repr(value)[:160]
@@ -63,7 +66,14 @@ class AlertPipeline:
         if not isinstance(doc, dict) or doc.get("command") != "add":
             raise ValueError("not an active-response add message")
         data = doc["parameters"]["alert"]["data"]
-        env = {"mirage_mesh": data["mirage_mesh"]}
+        fields = data["mirage_mesh"]
+        # Wazuh's JSON decoder stringifies integers (known_differences.md #3, seen live in T15): turn a
+        # decimal-string source_port back into an int here, at the SIEM boundary. Anything else is left for
+        # schema validation to reject, so the handler still fails closed.
+        port = fields.get("source_port") if isinstance(fields, dict) else None
+        if isinstance(port, str) and _PORT.fullmatch(port):
+            fields = {**fields, "source_port": int(port)}
+        env = {"mirage_mesh": fields}
         if "schema_version" in data:
             env["schema_version"] = data["schema_version"]
         return env

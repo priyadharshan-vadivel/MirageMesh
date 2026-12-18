@@ -19,7 +19,7 @@ dev = ["pytest>=9", "hypothesis", "ruff", "mypy", "jsonschema"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-mirage_mesh = ["kb/*.toml", "schema/*.json"]
+mirage_mesh = ["kb/*.toml", "schema/*.json", "decoys/fake_admin/templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
