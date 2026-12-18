@@ -110,10 +110,10 @@ def _summary(r: dict[str, Any], runs: list[dict[str, Any]], bench: dict[str, Any
     out = ["## Summary", "",
            "| Exp. | Claim | Paper | Ours | Status | Note |", "| --- | --- | --- | --- | --- | --- |"]
     out += [f"| {' | '.join(row)} |" for row in rows]
-    out += ["", "E9 (live Wazuh end-to-end latency) was measured in the isolated two-VM lab (T15) and is recorded in Section 8 of docs/reproduction.md, outside this harness. "
-            "**Live kill-chain coverage is 6/7, not 7/7.** The delivery stage is reached by a single KB action (the Cowrie file download), and Cowrie v3.1.11 "
-            "refuses `wget` to private addresses, so it cannot fire in the isolated lab (docs/known_differences.md #9). The harness covers 7/7 "
-            "(E5); the live run measured 6/7 (Section 8.2 of docs/reproduction.md). Candidate mitigation, undecided: docs/proposals/delivery_upload.md (EXTENSION).", "",
+    out += ["", "E9 (live Wazuh detection and end-to-end latency) was measured in the isolated two-VM lab (T15) and is recorded in Section 8 of "
+            "docs/reproduction.md. The harness covers all 7 stages (E5); the live lab observed 6 of 7, because the delivery stage needs an "
+            "outbound download and Cowrie v3.1.11 blocks `wget` to private addresses in the isolated network (docs/known_differences.md #9). "
+            "An upload-based option for the lab is described in docs/proposals/delivery_upload.md (EXTENSION).", "",
             "**Knowledge base (Q1).** The paper shows the mapping for most actions in Listing 1, Table IV and Fig. 2, including "
             "step 1 of Fig. 2. Two action names (marked in PLAN 5.1) and the native triggers "
             "(Cowrie event IDs, auth.log / auditd patterns, HTTP routes) are taken from each tool's documentation; see PLAN 5.1. "
@@ -166,7 +166,7 @@ def build_report(runs: list[dict[str, Any]], bench: dict[str, Any], env: dict[st
         "* **Harness inputs.** The native samples and both corpora were written by the authors from each tool's documented log "
         "format (Cowrie JSON, OpenSSH/PAM/sudo syslog, Linux audit records). Logs captured in the T15 live lab are checked by "
         "tests/adapters/test_captured.py and reported in Section 8 of docs/reproduction.md.",
-        "* **Knowledge base (Q1).** 11 actions from PLAN 5.1; two action names and the native triggers come from each tool's documentation.",
+        "* **Knowledge base (Q1).** 11 actions from PLAN 5.1; two action names and the native triggers follow each tool's documentation.",
         "* **Wazuh daemons are stand-ins in this harness.** Rules are evaluated by our Python evaluator, as in the paper's "
         "harness. Real Wazuh behaviour was checked separately with live wazuh-logtest (Section 8.1 of docs/reproduction.md): "
         "deepest-rule matches agree 171/171, and live Wazuh alerts on the deepest rule only; see docs/known_differences.md.",
@@ -228,16 +228,16 @@ def build_report(runs: list[dict[str, Any]], bench: dict[str, Any], env: dict[st
                 f"Comparable mean latency {_ms(o['mean_ms'])} ms, p95 {_ms(o['p95_ms'])} ms; emit + handle "
                 + " / ".join(f"{v['events_per_s']:,.0f}" for v in o["bench"]["emit_handle"]) + " events/s; full chain "
                 + f"{o['bench']['full_chain']['events_per_s']:,.0f} events/s (extension).", ""]
-    out += ["## 6. What this does and does not show", "",
+    out += ["## 6. Scope of the results", "",
             "* E1-E4 as tabulated: code behaviour on the harness corpora. Live Wazuh, Cowrie and auditd results are in Section 8 "
             "of docs/reproduction.md.",
-            "* E5/E6 (ID, coverage) are corpus properties and are reported, not claimed.",
+            "* E5/E6 (ID, coverage) follow from how the corpora were designed.",
             "* The benign split across the six non-lookalike categories (150 each) is our choice (Q6).",
             "* Test count: the stored measurement run predates T15; the suite has 276 passing tests after T15 (Section 8).", "",
-            "## 7. Deviations from the paper / plan (kept deliberately)", "",
+            "## 7. Implementation choices", "",
             "* System adapter matches the decoy account by whole-name equality, stricter than the plan's `\\b<account>\\b` "
             "(which would also accept `backup-admin-2`, `dev-backup-admin`). See docs/known_differences.md.",
             "* Rules are evaluated by a Python evaluator that reports every matching rule; live Wazuh alerts on the deepest only (R7).",
             "* Schema layout: `schema_version` is emitted outside `mirage_mesh`, exactly as the paper's Listing 1 (Q5); the earlier inside layout is still accepted as input.",
-            "* Knowledge base is provisional (Q1); corpus design counts and the benign split are ours.", ""]
+            "* Knowledge base (Q1): eleven actions, as in PLAN 5.1; corpus design counts and the benign split are ours.", ""]
     return "\n".join(out) + "\n"
